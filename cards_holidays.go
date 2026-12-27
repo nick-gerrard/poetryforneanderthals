@@ -7,7 +7,7 @@ var cardsHolidays = []Card{
 	{Easy: "Balloon", Hard: "Hot Air Balloon"},
 	{Easy: "Balloon", Hard: "Water Balloon"},
 	{Easy: "Bell", Hard: "Jingle Bell"},
-	{Easy: "Birthday", Hard: "Birthday Suit"},
+	{Easy: "Birthday", Hard: "Birthday Cake"},
 	{Easy: "Candle", Hard: "Birthday Candle"},
 	{Easy: "Ribbon", Hard: "Blue Ribbon"},
 	{Easy: "Bride", Hard: "Bridesmaid"},
