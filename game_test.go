@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"math/rand/v2"
 	"testing"
@@ -466,5 +467,188 @@ func TestGameOverAndAwards(t *testing.T) {
 	}
 	if len(v.MostBonks) != 1 || v.MostBonks[0].Nick != bonker.Nick || v.MostBonks[0].Value != 2 {
 		t.Fatalf("MostBonks = %+v, want %s with 2", v.MostBonks, bonker.Nick)
+	}
+}
+
+func TestMidTurnJoinSitsOut(t *testing.T) {
+	rng := testRNG(91)
+	s, _, _, _, _ := fourPlayerState(t)
+	bard, mate, opp := startIntoTurn(t, s, rng, 1000)
+	cur := s.CurrentTurn()
+	rm := &Room{Code: "TEST", Version: 1, State: s}
+
+	// Same-cookie Join by someone still in the room only renames and must not sit them out.
+	if err := s.Join(opp.ID, "Renamed"); err != nil {
+		t.Fatal(err)
+	}
+	if opp.Nick != "Renamed" || opp.JoinedTurn != 0 {
+		t.Fatalf("rename should not sit out: %+v", opp)
+	}
+	vOpp := buildView(rm, opp.ID, "v1", 2000)
+	if vOpp.SittingOut || !vOpp.ShowFullCard || !vOpp.IsOpponent {
+		t.Fatalf("renamed opponent should still play normally: %+v", vOpp)
+	}
+
+	// Empty the opposing team so mate rejoining lands on the opposing team.
+	for _, p := range s.teamPlayers(cur.Team.Other()) {
+		s.Leave(p.ID)
+	}
+	mateID := mate.ID
+	s.Leave(mateID)
+	if err := s.Join(mateID, "Rejoiner"); err != nil {
+		t.Fatal(err)
+	}
+	rejoined := s.player(mateID)
+	if rejoined.Team == cur.Team {
+		t.Fatalf("expected rejoiner on opposing team, got %s", rejoined.Team)
+	}
+	if rejoined.JoinedTurn != cur.Number {
+		t.Fatalf("JoinedTurn = %d, want %d", rejoined.JoinedTurn, cur.Number)
+	}
+
+	// Sitting-out player gets no card and cannot bonk.
+	v := buildView(rm, mateID, "v1", 2000)
+	if !v.SittingOut || v.IsOpponent || v.ShowFullCard || v.CardEasy != "" || v.CardHard != "" {
+		t.Fatalf("sitting-out player view leaked card or bonk UI: %+v", v)
+	}
+	if err := s.Bonk(rejoined, cur.Number, 0, rng); !errors.Is(err, ErrSittingOut) {
+		t.Fatalf("sitting-out Bonk = %v, want ErrSittingOut", err)
+	}
+
+	// Once Easy is marked, sitting-out player sees Easy only (like a teammate), never Hard.
+	if err := s.MarkEasy(bard, cur.Number, 0); err != nil {
+		t.Fatal(err)
+	}
+	v = buildView(rm, mateID, "v1", 2000)
+	if !v.SittingOut || v.ShowFullCard || !v.ShowEasyOnly || v.CardEasy != cur.ActiveCard.Easy || v.CardHard != "" {
+		t.Fatalf("sitting-out view after Easy = %+v", v)
+	}
+	if err := s.Bonk(rejoined, cur.Number, 0, rng); !errors.Is(err, ErrSittingOut) {
+		t.Fatalf("sitting-out Bonk after Easy = %v, want ErrSittingOut", err)
+	}
+
+	// From recap on, they play normally.
+	s.Expire(s.Deadline)
+	if rejoined.JoinedTurn != 0 {
+		t.Fatalf("JoinedTurn should clear on turn end, got %d", rejoined.JoinedTurn)
+	}
+	if err := s.NextTurn(cur.Number); err != nil {
+		t.Fatal(err)
+	}
+	nextCur := s.CurrentTurn()
+	if nextCur.BardNum != rejoined.Num {
+		t.Fatalf("rejoined player should be eligible as Bard on next turn, got %d want %d", nextCur.BardNum, rejoined.Num)
+	}
+
+	// Old JSON row without joined_turn unmarshals cleanly with JoinedTurn=0.
+	var decoded Player
+	if err := json.Unmarshal([]byte(`{"id":"old","num":9,"nick":"Old","team":"rock"}`), &decoded); err != nil {
+		t.Fatal(err)
+	}
+	if decoded.JoinedTurn != 0 {
+		t.Fatalf("old row JoinedTurn = %d, want 0", decoded.JoinedTurn)
+	}
+}
+
+func TestMidGameTeamSwitchAndBardRecovery(t *testing.T) {
+	rng := testRNG(92)
+	s, _, _, _, _ := fourPlayerState(t)
+	if err := s.StartGame(rng); err != nil {
+		t.Fatal(err)
+	}
+	cur := s.CurrentTurn()
+	bard := s.byNum(cur.BardNum)
+	var mate, opp1, opp2 *Player
+	for _, p := range s.Players {
+		if p.Team == cur.Team && p != bard {
+			mate = p
+		} else if p.Team != cur.Team {
+			if opp1 == nil {
+				opp1 = p
+			} else {
+				opp2 = p
+			}
+		}
+	}
+
+	// Both teams have 2 players: cannot switch in ready.
+	if s.CanSwitchTeam() {
+		t.Fatal("should not allow team switch when both teams have >= minPerTeam")
+	}
+	if err := s.SetTeam(bard, cur.Team.Other()); !errors.Is(err, ErrPhase) {
+		t.Fatalf("SetTeam with full teams = %v, want ErrPhase", err)
+	}
+
+	// Drop opposing team below minPerTeam -> switching allowed in ready.
+	s.Leave(opp2.ID)
+	if !s.CanSwitchTeam() {
+		t.Fatal("should allow team switch in ready when a team is short")
+	}
+	// Waiting Bard switches team -> next Bard chosen on active team.
+	if err := s.SetTeam(bard, cur.Team.Other()); err != nil {
+		t.Fatalf("waiting bard SetTeam: %v", err)
+	}
+	if cur.BardNum != mate.Num || cur.BardNick != mate.Nick {
+		t.Fatalf("bard after switch = (%d, %q), want (%d, %q)", cur.BardNum, cur.BardNick, mate.Num, mate.Nick)
+	}
+
+	// Last player on active team switches away -> BardNum becomes 0.
+	if err := s.SetTeam(mate, cur.Team.Other()); err != nil {
+		t.Fatalf("last active player SetTeam: %v", err)
+	}
+	if cur.BardNum != 0 || cur.BardNick != "" {
+		t.Fatalf("bard when active team empty = (%d, %q), want (0, \"\")", cur.BardNum, cur.BardNick)
+	}
+
+	// Someone switches onto empty active team -> becomes Bard.
+	if err := s.SetTeam(opp1, cur.Team); err != nil {
+		t.Fatalf("SetTeam onto empty active team: %v", err)
+	}
+	if cur.BardNum != opp1.Num || cur.BardNick != opp1.Nick {
+		t.Fatalf("bard after SetTeam arrival = (%d, %q), want (%d, %q)", cur.BardNum, cur.BardNick, opp1.Num, opp1.Nick)
+	}
+
+	// Empty active team again and have someone arrive by Join -> becomes Bard.
+	s.Leave(opp1.ID)
+	if cur.BardNum != 0 {
+		t.Fatalf("expected BardNum=0 after last active player left, got %d", cur.BardNum)
+	}
+	if err := s.Join("id5", "Eve"); err != nil {
+		t.Fatal(err)
+	}
+	eve := s.player("id5")
+	if eve.Team != cur.Team || cur.BardNum != eve.Num || cur.BardNick != eve.Nick {
+		t.Fatalf("joiner onto empty active team should become bard: eve=%+v cur=%+v", eve, cur)
+	}
+
+	// Start turn while active team is still short (1 vs 2): NEVER allow SetTeam in PhaseTurn.
+	if err := s.StartTurn(eve, cur.Number, rng, 1000); err != nil {
+		t.Fatal(err)
+	}
+	if s.CanSwitchTeam() {
+		t.Fatal("must never allow team switch in PhaseTurn")
+	}
+	if err := s.SetTeam(bard, cur.Team); !errors.Is(err, ErrPhase) {
+		t.Fatalf("SetTeam during PhaseTurn = %v, want ErrPhase", err)
+	}
+
+	// Expire to recap: active team is still short (1 vs 2), so switching is allowed again.
+	s.Expire(s.Deadline)
+	if !s.CanSwitchTeam() {
+		t.Fatal("should allow team switch in PhaseRecap when a team is short")
+	}
+	if err := s.SetTeam(bard, cur.Team); err != nil {
+		t.Fatalf("SetTeam in recap: %v", err)
+	}
+	// Now teams are 2 vs 1 -> wait: eve+bard = 2 on active, mate = 1 on other -> still short.
+	// Add a 4th player so both teams have 2 -> switching disallowed in recap.
+	if err := s.Join("id6", "Fay"); err != nil {
+		t.Fatal(err)
+	}
+	if s.CanSwitchTeam() {
+		t.Fatal("should disallow team switch in recap once both teams have >= minPerTeam")
+	}
+	if err := s.SetTeam(bard, cur.Team.Other()); !errors.Is(err, ErrPhase) {
+		t.Fatalf("SetTeam in balanced recap = %v, want ErrPhase", err)
 	}
 }

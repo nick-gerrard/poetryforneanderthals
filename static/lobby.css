@@ -140,6 +140,15 @@
 }
 .btn-flame { width: 28px; height: 36px; }
 
+.swap-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.swap-copy { margin: 0; }
+.swap-panel form { flex-shrink: 0; }
+
 @media (min-width: 760px) {
   .cave-walls { grid-template-columns: 1fr 1fr; }
   .option { flex-direction: row; align-items: center; justify-content: space-between; }

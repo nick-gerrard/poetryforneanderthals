@@ -41,4 +41,13 @@
 
   <button type="button" class="btn primary wide" hx-post="/r/{{.Code}}/next-turn" hx-vals='{"turn":"{{.TurnNum}}"}'>{{if .IsLastTurn}}See who won{{else}}Next turn{{end}}</button>
 </section>
+{{if .CanSwitchTeam}}
+<section class="stone-panel swap-panel">
+  <p class="quiet swap-copy">One team is short. You can swap.</p>
+  <form hx-post="/r/{{.Code}}/team">
+    <input type="hidden" name="team" value="{{if eq .Me.Team "rock"}}tusk{{else}}rock{{end}}">
+    <button type="submit" class="btn small {{if eq .Me.Team "rock"}}team-join-tusk{{else}}team-join-rock{{end}}">Join {{if eq .Me.Team "rock"}}Tusk{{else}}Rock{{end}}</button>
+  </form>
+</section>
+{{end}}
 {{end}}

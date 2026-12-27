@@ -72,7 +72,7 @@
     </button>
   </div>
 
-  {{else if .IsOpponent}}
+  {{else if and .IsOpponent (not .SittingOut)}}
   <div class="turn-main opp-layout">
     <div class="stone-slab readonly" data-card="{{.CardIndex}}">
       <div class="slab-tier slab-easy{{if .EasyMarked}} marked{{end}}">
@@ -108,8 +108,13 @@
   <div class="turn-main mate-layout">
     <div class="mate-callout">
       <img class="mate-mural" src="/static/art/deer.svg?v={{.AssetV}}" alt="" aria-hidden="true">
+      {{if .SittingOut}}
+      <h2 class="mate-shout">Sit out this turn</h2>
+      <p class="quiet">You sit out this turn.</p>
+      {{else}}
       <h2 class="mate-shout">Yell what you think!</h2>
       <p class="quiet">Hear <strong>{{.BardNick}}</strong> and shout it out.</p>
+      {{end}}
       {{if .ShowEasyOnly}}
       <div class="easy-got">
         <span class="carved-pts">+1</span>

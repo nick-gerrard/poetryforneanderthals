@@ -39,11 +39,13 @@ type RoomView struct {
 	IsActiveTeam    bool
 	IsOpponent      bool
 	CanClaimBard    bool
+	CanSwitchTeam   bool
 
 	// turn
 	CardIndex    int
 	RemainingMs  int64
 	TotalMs      int64
+	SittingOut   bool
 	ShowFullCard bool
 	ShowEasyOnly bool
 	CardEasy     string
@@ -156,18 +158,19 @@ func buildView(rm *Room, pid, assetV string, nowMs int64) *RoomView {
 		pollMs = 1000
 	}
 	v := &RoomView{
-		AssetV:       assetV,
-		Code:         rm.Code,
-		Version:      rm.Version,
-		Public:       rm.Public,
-		Phase:        s.Phase,
-		PollMs:       pollMs,
-		RockScore:    s.TeamScore(TeamRock),
-		TuskScore:    s.TeamScore(TeamTusk),
-		TurnsPerTeam: s.Settings.TurnsPerTeam,
-		TotalTurns:   s.Settings.TurnsPerTeam * 2,
-		OopsCost:     s.Settings.OopsCost,
-		LastEvent:    s.LastEvent,
+		AssetV:        assetV,
+		Code:          rm.Code,
+		Version:       rm.Version,
+		Public:        rm.Public,
+		Phase:         s.Phase,
+		PollMs:        pollMs,
+		RockScore:     s.TeamScore(TeamRock),
+		TuskScore:     s.TeamScore(TeamTusk),
+		TurnsPerTeam:  s.Settings.TurnsPerTeam,
+		TotalTurns:    s.Settings.TurnsPerTeam * 2,
+		OopsCost:      s.Settings.OopsCost,
+		LastEvent:     s.LastEvent,
+		CanSwitchTeam: s.CanSwitchTeam(),
 	}
 	for _, p := range s.Players {
 		pv := PersonView{Num: p.Num, Nick: p.Nick, Team: p.Team, You: p == me}
@@ -214,12 +217,17 @@ func buildView(rm *Room, pid, assetV string, nowMs int64) *RoomView {
 			v.CardIndex = cur.CardIndex
 			v.EasyMarked = cur.EasyMarked
 			v.TotalMs = int64(s.Settings.TurnSec) * 1000
+			v.SittingOut = s.isSittingOut(me)
+			if v.SittingOut {
+				v.IsOpponent = false
+			}
 			if s.Deadline > nowMs {
 				v.RemainingMs = s.Deadline - nowMs
 			}
 			// Only the Bard and the opposing team see the full card.
-			// The Bard's teammates never see Hard, and only see Easy once marked.
-			if v.IsBard || v.IsOpponent {
+			// The Bard's teammates and anyone sitting out never see Hard,
+			// and only see Easy once marked.
+			if !v.SittingOut && (v.IsBard || v.IsOpponent) {
 				v.ShowFullCard = true
 				v.CardEasy = cur.ActiveCard.Easy
 				v.CardHard = cur.ActiveCard.Hard

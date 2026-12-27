@@ -276,3 +276,160 @@ func TestPollingTimerAndAccess(t *testing.T) {
 		t.Fatalf("end game should return to lobby, got %s", endBody)
 	}
 }
+
+func TestLeaveAndRejoinMidTurnNoLeak(t *testing.T) {
+	app, h, clients, room := fourPlayers(t)
+	code := room[3:]
+	now := time.Now()
+	app.now = func() time.Time { return now }
+
+	clients["Ann"].post(200, room+"/start")
+	bard, mate, _, _ := findRoles(t, app, code, clients)
+	bard.post(200, room+"/go", "turn", "1")
+
+	rm, err := app.store.Room(t.Context(), code)
+	if err != nil {
+		t.Fatal(err)
+	}
+	curTeam := rm.State.CurrentTurn().Team
+	card := rm.State.CurrentTurn().ActiveCard
+
+	// Remove both opponents so a rejoining teammate is guaranteed to land on the opposing team.
+	for _, p := range rm.State.Players {
+		if p.Team != curTeam {
+			clients[p.Nick].post(http.StatusNoContent, room+"/leave")
+		}
+	}
+
+	checkSittingOut := func(label string, c *client, nick string) {
+		t.Helper()
+		rm, err := app.store.Room(t.Context(), code)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var found *Player
+		for _, p := range rm.State.Players {
+			if p.Nick == nick {
+				found = p
+			}
+		}
+		if found == nil || found.Team == curTeam {
+			t.Fatalf("%s: expected player %q on opposing team, got %+v", label, nick, found)
+		}
+		for _, path := range []string{room, room + "/state?v=0"} {
+			body := c.get(200, path)
+			if strings.Contains(body, card.Easy) || strings.Contains(body, card.Hard) {
+				t.Fatalf("%s: leaked card words on GET %s", label, path)
+			}
+			if strings.Contains(body, room+"/bonk") {
+				t.Fatalf("%s: bonk button shown on GET %s", label, path)
+			}
+		}
+		// Bonk must be refused (403) and leak neither word.
+		status, bonkBody, _ := c.do("POST", room+"/bonk", base, "turn", "1", "card", "0")
+		if status != http.StatusForbidden {
+			t.Fatalf("%s: POST /bonk = %d, want 403: %s", label, status, bonkBody)
+		}
+		if strings.Contains(bonkBody, card.Easy) || strings.Contains(bonkBody, card.Hard) {
+			t.Fatalf("%s: leaked card words on POST /bonk", label)
+		}
+		// Stale POST returning a 200 fragment must also leak neither word.
+		staleBody := c.post(200, room+"/easy", "turn", "1", "card", "99")
+		if strings.Contains(staleBody, card.Easy) || strings.Contains(staleBody, card.Hard) {
+			t.Fatalf("%s: leaked card words on stale POST", label)
+		}
+	}
+
+	// 1. Leave and rejoin mid-turn with the SAME cookie.
+	mate.post(http.StatusNoContent, room+"/leave")
+	mate.post(http.StatusSeeOther, room+"/join", "nickname", "SameCookie")
+	checkSittingOut("same-cookie rejoin", mate, "SameCookie")
+
+	// 2. Leave and rejoin mid-turn with a NEW cookie.
+	mate.post(http.StatusNoContent, room+"/leave")
+	fresh := newClient(t, h)
+	fresh.post(http.StatusSeeOther, room+"/join", "nickname", "NewCookie")
+	checkSittingOut("new-cookie rejoin", fresh, "NewCookie")
+}
+
+func TestMidGameRebalanceHTTP(t *testing.T) {
+	app, _, clients, room := fourPlayers(t)
+	code := room[3:]
+	now := time.Now()
+	app.now = func() time.Time { return now }
+
+	clients["Ann"].post(200, room+"/start")
+	bard, _, opp, _ := findRoles(t, app, code, clients)
+
+	// Balanced ready: no swap form, POST /team rejected with 409.
+	if body := bard.get(200, room); strings.Contains(body, room+"/team") {
+		t.Fatal("ready page should not show team swap when teams are balanced")
+	}
+	bard.post(http.StatusConflict, room+"/team", "team", "rock")
+
+	// Opponent leaves -> short team -> ready page shows swap form, POST /team works.
+	opp.post(http.StatusNoContent, room+"/leave")
+	if body := bard.get(200, room); !strings.Contains(body, room+"/team") {
+		t.Fatal("ready page should show team swap when a team is short")
+	}
+
+	// Start turn with short team: never allow team switch during PhaseTurn.
+	bard.post(200, room+"/go", "turn", "1")
+	if body := bard.get(200, room); strings.Contains(body, room+"/team") {
+		t.Fatal("turn page must not show team swap")
+	}
+	bard.post(http.StatusConflict, room+"/team", "team", "rock")
+
+	// Expire to recap: team is still short -> swap form shown and POST /team works.
+	now = now.Add(5 * time.Minute)
+	recapBody := bard.get(200, room)
+	if !strings.Contains(recapBody, `data-phase="recap"`) || !strings.Contains(recapBody, room+"/team") {
+		t.Fatal("recap page should show team swap when a team is short")
+	}
+	rm, _ := app.store.Room(t.Context(), code)
+	otherTeam := rm.State.CurrentTurn().Team.Other()
+	bard.post(200, room+"/team", "team", string(otherTeam))
+}
+
+func TestBuzzerRaceInMutate(t *testing.T) {
+	app, _, clients, room := fourPlayers(t)
+	code := room[3:]
+	start := time.Unix(1_700_000_000, 0)
+	app.now = func() time.Time { return start }
+
+	clients["Ann"].post(200, room+"/start")
+	bard, _, _, _ := findRoles(t, app, code, clients)
+	bard.post(200, room+"/go", "turn", "1")
+
+	rm, err := app.store.Room(t.Context(), code)
+	if err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.UnixMilli(rm.State.Deadline)
+
+	// Simulate a tap landing between expire() (1ms before deadline) and the Mutate transaction (at deadline).
+	calls := 0
+	app.now = func() time.Time {
+		calls++
+		if calls == 1 {
+			return deadline.Add(-time.Millisecond)
+		}
+		return deadline
+	}
+
+	body := bard.post(200, room+"/hard", "turn", "1", "card", "0")
+	if !strings.Contains(body, `data-phase="recap"`) {
+		t.Fatalf("expected recap fragment after buzzer race, got: %s", body)
+	}
+	rm, err = app.store.Room(t.Context(), code)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rm.State.Phase != PhaseRecap {
+		t.Fatalf("phase = %s, want recap", rm.State.Phase)
+	}
+	cur := rm.State.CurrentTurn()
+	if len(cur.Results) != 1 || cur.Results[0].Outcome != OutcomeZero {
+		t.Fatalf("expected expired card with OutcomeZero (not Hard), got %+v", cur.Results)
+	}
+}

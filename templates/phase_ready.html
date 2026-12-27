@@ -35,4 +35,13 @@
     <p class="quiet">Wait for {{.BardNick}} to light the torch. Watch for long words and bonk!</p>
   {{end}}
 </section>
+{{if .CanSwitchTeam}}
+<section class="stone-panel swap-panel">
+  <p class="quiet swap-copy">One team is short. You can swap.</p>
+  <form hx-post="/r/{{.Code}}/team">
+    <input type="hidden" name="team" value="{{if eq .Me.Team "rock"}}tusk{{else}}rock{{end}}">
+    <button type="submit" class="btn small {{if eq .Me.Team "rock"}}team-join-tusk{{else}}team-join-rock{{end}}">Join {{if eq .Me.Team "rock"}}Tusk{{else}}Rock{{end}}</button>
+  </form>
+</section>
+{{end}}
 {{end}}
