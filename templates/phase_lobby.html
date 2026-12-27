@@ -1,0 +1,90 @@
+{{define "phase_lobby"}}
+<section class="stone-panel code-banner">
+  <div class="code-banner-main">
+    <span class="meta">Room code</span>
+    <strong class="big-code">{{.Code}}</strong>
+  </div>
+  <button type="button" class="btn primary copy-link-btn" data-path="/r/{{.Code}}" aria-label="Copy invite link for room {{.Code}}">Share link</button>
+</section>
+
+<details class="stone-panel how-fold">
+  <summary>How to play</summary>
+  <ol class="how-list">
+    <li>One bard speaks. Use just short words.</li>
+    <li>Your team yells what they think it is.</li>
+    <li>Get 1 point for the top word, or 3 for the big one.</li>
+    <li>Say a long word and foes bonk you with the club!</li>
+  </ol>
+</details>
+
+<section class="stone-panel lobby-teams">
+  <div class="row between">
+    <h2>Teams</h2>
+    <button type="button" class="btn small" hx-post="/r/{{.Code}}/shuffle">Mix teams</button>
+  </div>
+
+  <div class="cave-walls">
+    <div class="cave-wall wall-rock">
+      <div class="wall-head">
+        <div class="team-id">
+          <img class="team-crest" src="/static/art/hand-solid.svg?v={{.AssetV}}" alt="" aria-hidden="true">
+          <h3>Rock <span class="team-count">{{len .RockPlayers}}</span></h3>
+        </div>
+        <button type="button" class="btn small team-join-rock" hx-post="/r/{{.Code}}/team" hx-vals='{"team":"rock"}'{{if eq .Me.Team "rock"}} disabled{{end}}>Join Rock</button>
+      </div>
+      <ul class="wall-marks">
+        {{range .RockPlayers}}
+        <li class="mark mark-rock{{if .You}} you{{end}}">
+          <img class="mark-icon" src="/static/art/hand.svg?v={{$.AssetV}}" alt="" aria-hidden="true">
+          <span class="mark-nick">{{.Nick}}</span>
+          {{if .You}}<span class="you-tag">you</span>{{end}}
+        </li>
+        {{else}}
+        <li class="quiet wall-empty">No one yet</li>
+        {{end}}
+      </ul>
+    </div>
+
+    <div class="cave-wall wall-tusk">
+      <div class="wall-head">
+        <div class="team-id">
+          <img class="team-crest" src="/static/art/tusk.svg?v={{.AssetV}}" alt="" aria-hidden="true">
+          <h3>Tusk <span class="team-count">{{len .TuskPlayers}}</span></h3>
+        </div>
+        <button type="button" class="btn small team-join-tusk" hx-post="/r/{{.Code}}/team" hx-vals='{"team":"tusk"}'{{if eq .Me.Team "tusk"}} disabled{{end}}>Join Tusk</button>
+      </div>
+      <ul class="wall-marks">
+        {{range .TuskPlayers}}
+        <li class="mark mark-tusk{{if .You}} you{{end}}">
+          <img class="mark-icon" src="/static/art/tusk.svg?v={{$.AssetV}}" alt="" aria-hidden="true">
+          <span class="mark-nick">{{.Nick}}</span>
+          {{if .You}}<span class="you-tag">you</span>{{end}}
+        </li>
+        {{else}}
+        <li class="quiet wall-empty">No one yet</li>
+        {{end}}
+      </ul>
+    </div>
+  </div>
+
+  <button type="button" class="btn primary wide start-btn" hx-post="/r/{{.Code}}/start"{{if not .CanStart}} disabled{{end}}>Start</button>
+  {{if not .CanStart}}<p class="quiet start-hint">Each team needs 2 or more to start.</p>{{end}}
+</section>
+
+<section class="stone-panel rules-panel">
+  <h2>Rules</h2>
+  {{range .Options}}{{$name := .Name}}
+  <div class="option" role="group" aria-label="{{.Label}}">
+    <span class="opt-label">{{.Label}}</span>
+    <div class="seg">{{range .Choices}}<button type="button" aria-pressed="{{.On}}" hx-post="/r/{{$.Code}}/settings" hx-vals='{"{{$name}}":"{{.Value}}"}'>{{.Label}}</button>{{end}}</div>
+  </div>
+  {{end}}
+  <div class="option" role="group" aria-label="Who can find this room">
+    <span class="opt-label">Room</span>
+    <div class="seg">
+      <button type="button" aria-pressed="{{not .Public}}" hx-post="/r/{{.Code}}/settings" hx-vals='{"public":"0"}'>Closed</button>
+      <button type="button" aria-pressed="{{.Public}}" hx-post="/r/{{.Code}}/settings" hx-vals='{"public":"1"}'>Shown</button>
+    </div>
+  </div>
+</section>
+{{end}}

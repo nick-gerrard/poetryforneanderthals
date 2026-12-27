@@ -1,0 +1,54 @@
+{{define "phase_over"}}
+<section class="stone-panel over-hero" data-winner="{{if gt .RockScore .TuskScore}}rock{{else if gt .TuskScore .RockScore}}tusk{{else}}tie{{end}}">
+  <div class="ember-field" aria-hidden="true"></div>
+
+  <div class="winner-art" aria-hidden="true">
+    {{if gt .RockScore .TuskScore}}
+      <img class="winner-beast" src="/static/art/bison.svg?v={{.AssetV}}" alt="">
+      <img class="winner-crest" src="/static/art/hand-solid.svg?v={{.AssetV}}" alt="">
+    {{else if gt .TuskScore .RockScore}}
+      <img class="winner-beast" src="/static/art/mammoth.svg?v={{.AssetV}}" alt="">
+      <img class="winner-crest" src="/static/art/tusk.svg?v={{.AssetV}}" alt="">
+    {{else}}
+      <img class="winner-beast" src="/static/art/hunters.svg?v={{.AssetV}}" alt="">
+    {{end}}
+    <img class="winner-flame" src="/static/art/flame.svg?v={{.AssetV}}" alt="">
+  </div>
+
+  <h2 class="winner-title">{{.WinnerLabel}}</h2>
+
+  <div class="scoreboard over-scores" aria-label="Final scores">
+    <div class="score-cell score-rock{{if gt .RockScore .TuskScore}} active{{end}}">
+      <span class="score-team"><img class="score-crest" src="/static/art/hand-solid.svg?v={{.AssetV}}" alt="" aria-hidden="true">Rock</span>
+      <strong>{{.RockScore}}</strong>
+    </div>
+    <div class="score-cell score-tusk{{if gt .TuskScore .RockScore}} active{{end}}">
+      <span class="score-team"><img class="score-crest" src="/static/art/tusk.svg?v={{.AssetV}}" alt="" aria-hidden="true">Tusk</span>
+      <strong>{{.TuskScore}}</strong>
+    </div>
+  </div>
+
+  <dl class="awards-grid">
+    {{if .BestTurns}}
+    <div class="award-stone">
+      <dt>Best turn</dt>
+      <dd>{{range $i, $t := .BestTurns}}{{if $i}}, {{end}}<strong>{{$t.BardNick}}</strong> ({{$t.TeamLabel}}, {{$t.Points}}){{end}}</dd>
+    </div>
+    {{end}}
+    {{if .BestBards}}
+    <div class="award-stone">
+      <dt>Best bard</dt>
+      <dd>{{range $i, $b := .BestBards}}{{if $i}}, {{end}}<strong>{{$b.Nick}}</strong> ({{$b.Value}} pts){{end}}</dd>
+    </div>
+    {{end}}
+    {{if .MostBonks}}
+    <div class="award-stone">
+      <dt>Most bonks</dt>
+      <dd>{{range $i, $b := .MostBonks}}{{if $i}}, {{end}}<strong>{{$b.Nick}}</strong> ({{$b.Value}}){{end}}</dd>
+    </div>
+    {{end}}
+  </dl>
+
+  <button type="button" class="btn primary wide" hx-post="/r/{{.Code}}/play-again">Play more</button>
+</section>
+{{end}}

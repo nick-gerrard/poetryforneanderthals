@@ -1,0 +1,47 @@
+{{define "phase_ready"}}
+<section class="scoreboard" aria-label="Scores">
+  <div class="score-cell score-rock{{if eq .ActiveTeam "rock"}} active{{end}}">
+    <span class="score-team"><img class="score-crest" src="/static/art/hand-solid.svg?v={{.AssetV}}" alt="" aria-hidden="true">Rock</span>
+    <strong>{{.RockScore}}</strong>
+  </div>
+  <div class="score-cell score-tusk{{if eq .ActiveTeam "tusk"}} active{{end}}">
+    <span class="score-team"><img class="score-crest" src="/static/art/tusk.svg?v={{.AssetV}}" alt="" aria-hidden="true">Tusk</span>
+    <strong>{{.TuskScore}}</strong>
+  </div>
+</section>
+
+<section class="stone-panel ready-stage ready-{{.ActiveTeam}}">
+  <p class="meta">Turn {{.TurnNum}} of {{.TotalTurns}}</p>
+  <div class="ready-mural" aria-hidden="true">
+    {{if eq .ActiveTeam "rock"}}
+    <img src="/static/art/bison.svg?v={{.AssetV}}" alt="">
+    {{else}}
+    <img src="/static/art/mammoth.svg?v={{.AssetV}}" alt="">
+    {{end}}
+  </div>
+  <h2 class="ready-title">{{.ActiveTeamLabel}} is up</h2>
+  <p class="ready-bard">Bard: <strong>{{.BardNick}}</strong>{{if .IsBard}} <span class="you-tag">you</span>{{end}}</p>
+
+  {{if .IsBard}}
+    <p class="ready-hint">Your turn to speak. Use short words!</p>
+    <button type="button" class="btn torch-start-btn wide" hx-post="/r/{{.Code}}/go" hx-vals='{"turn":"{{.TurnNum}}"}'>
+      <img class="btn-flame" src="/static/art/flame.svg?v={{.AssetV}}" alt="" aria-hidden="true">
+      <span>Light the torch</span>
+    </button>
+  {{else if .CanClaimBard}}
+    <p class="quiet">Wait for {{.BardNick}} to light the torch.</p>
+    <button type="button" class="btn wide" hx-post="/r/{{.Code}}/bard">Let me be the bard</button>
+  {{else}}
+    <p class="quiet">Wait for {{.BardNick}} to light the torch. Watch for long words and bonk!</p>
+  {{end}}
+</section>
+{{if .CanSwitchTeam}}
+<section class="stone-panel swap-panel">
+  <p class="quiet swap-copy">One team is short. You can swap.</p>
+  <form hx-post="/r/{{.Code}}/team">
+    <input type="hidden" name="team" value="{{if eq .Me.Team "rock"}}tusk{{else}}rock{{end}}">
+    <button type="submit" class="btn small {{if eq .Me.Team "rock"}}team-join-tusk{{else}}team-join-rock{{end}}">Join {{if eq .Me.Team "rock"}}Tusk{{else}}Rock{{end}}</button>
+  </form>
+</section>
+{{end}}
+{{end}}

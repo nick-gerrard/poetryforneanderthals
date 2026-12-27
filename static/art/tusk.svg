@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 170">
+  <filter id="chalk" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="6" result="w"/>
+    <feDisplacementMap in="SourceGraphic" in2="w" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="9" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4 0 0 0 3.3" result="speck"/>
+    <feComposite in="d" in2="speck" operator="in"/>
+  </filter>
+  <linearGradient id="ivory" x1="0" y1="1" x2="1" y2="0">
+    <stop offset="0" stop-color="#a9cde2"/>
+    <stop offset="0.5" stop-color="#dcedf6"/>
+    <stop offset="1" stop-color="#f4fbff"/>
+  </linearGradient>
+  <g filter="url(#chalk)">
+    <path d="M22 160 C4 98 36 30 118 12 C128 10 130 16 122 20 C74 40 62 96 66 160 Z" fill="url(#ivory)"/>
+    <path d="M24 146 Q44 138 66 146 M22 128 Q42 120 64 128 M24 110 Q42 102 62 110" fill="none" stroke="#6b97b2" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

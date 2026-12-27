@@ -1,0 +1,7 @@
+{{define "rooms"}}{{if .}}<ul class="room-list">{{range .}}
+<li>
+  <b class="code">{{.Code}}</b>
+  <span class="grow room-meta">{{.Status}} · {{.Players}} in</span>
+  <a class="btn small" href="/r/{{.Code}}">Join</a>
+</li>{{end}}</ul>
+{{else}}<p class="quiet">No live rooms right now.</p>{{end}}{{end}}

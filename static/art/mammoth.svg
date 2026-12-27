@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 230">
+  <filter id="paint" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="8" result="w"/>
+    <feDisplacementMap in="SourceGraphic" in2="w" scale="6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="4" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4.2 0 0 0 3.5" result="wear"/>
+    <feComposite in="d" in2="wear" operator="in"/>
+  </filter>
+  <g filter="url(#paint)">
+    <path d="M40 152 C30 122 40 92 70 78 C100 58 140 42 176 46 C206 38 240 50 250 78 C254 92 258 104 260 120 C264 142 272 162 278 178 C282 190 296 196 302 188 C308 202 290 212 276 206 C262 198 256 182 246 166 C240 158 234 162 232 172 L232 208 L208 208 L206 174 C190 172 150 174 128 170 L126 208 L102 208 L100 172 C84 172 72 168 60 170 L58 208 L36 208 C40 192 44 172 40 152Z" fill="#9c4a30"/>
+    <path d="M232 172 L232 208 L214 208 L214 172Z M126 170 L126 208 L110 208 L108 170Z" fill="#7a3522"/>
+    <path d="M44 156 L36 168 M52 160 L46 176 M64 170 L60 184 M92 172 L90 186 M120 174 L118 188 M150 174 L150 186 M180 174 L178 190 M200 174 L200 188" fill="none" stroke="#c4673f" stroke-width="3" stroke-linecap="round"/>
+    <path d="M168 50 C190 44 216 52 226 70" fill="none" stroke="#e6b27a" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+    <path d="M241 116 C247 150 270 160 290 140" fill="none" stroke="#efe2bd" stroke-width="9" stroke-linecap="round"/>
+    <path d="M236 122 C240 156 262 172 284 156" fill="none" stroke="#efe2bd" stroke-width="7" stroke-linecap="round" opacity="0.8"/>
+    <circle cx="238" cy="92" r="3.5" fill="#1e0d07"/>
+  </g>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 230">
+  <filter id="paint" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="13" result="w"/>
+    <feDisplacementMap in="SourceGraphic" in2="w" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="2" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4.2 0 0 0 3.5" result="wear"/>
+    <feComposite in="d" in2="wear" operator="in"/>
+  </filter>
+  <g filter="url(#paint)" transform="translate(0 22)">
+    <path d="M80 100 C100 84 170 84 196 98 C214 108 216 128 204 138 C180 146 110 146 90 138 C76 128 74 110 80 100Z" fill="#c7793a"/>
+    <path d="M90 104 L58 54" stroke="#c7793a" stroke-width="24" stroke-linecap="round"/>
+    <ellipse cx="46" cy="56" rx="19" ry="9.5" transform="rotate(-24 46 56)" fill="#c7793a"/>
+    <path d="M60 42 C52 34 44 34 40 40 C48 40 54 44 60 50Z" fill="#a8602b"/>
+    <g stroke="#c7793a" stroke-width="9" stroke-linecap="round" fill="none">
+      <path d="M102 136 L98 196"/>
+      <path d="M122 138 L126 198"/>
+      <path d="M176 138 L170 198"/>
+      <path d="M198 132 L206 194"/>
+      <path d="M205 104 L216 92"/>
+    </g>
+    <g stroke="#e8d3a2" stroke-width="5" stroke-linecap="round" fill="none">
+      <path d="M58 36 C62 16 80 8 96 4"/>
+      <path d="M66 24 L58 8 M74 16 L72 0 M84 10 L94 -2"/>
+      <path d="M56 40 C46 22 34 18 24 22"/>
+      <path d="M44 28 L40 14"/>
+    </g>
+    <circle cx="40" cy="52" r="2.6" fill="#1e0d07"/>
+    <path d="M100 118 C130 114 160 114 190 120" stroke="#f0d49a" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.7"/>
+  </g>
+</svg>

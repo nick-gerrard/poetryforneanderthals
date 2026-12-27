@@ -1,0 +1,31 @@
+{{define "head"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false,"includeIndicatorStyles":false}'>
+<title>{{if .Code}}{{.Code}} · {{end}}Poetry for Neanderthals</title>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v={{.AssetV}}">
+<link rel="stylesheet" href="/static/cave.css?v={{.AssetV}}">
+<link rel="stylesheet" href="/static/lobby.css?v={{.AssetV}}">
+<link rel="stylesheet" href="/static/turn.css?v={{.AssetV}}">
+<link rel="stylesheet" href="/static/recap.css?v={{.AssetV}}">
+<link rel="stylesheet" href="/static/fx.css?v={{.AssetV}}">
+<script src="/static/htmx.min.js?v={{.AssetV}}" defer></script>
+<script src="/static/sound.js?v={{.AssetV}}" defer></script>
+<script src="/static/torch.js?v={{.AssetV}}" defer></script>
+<script src="/static/events.js?v={{.AssetV}}" defer></script>
+<script src="/static/app.js?v={{.AssetV}}" defer></script>
+</head>
+<body>
+<div class="cave-bg" aria-hidden="true"></div>
+<div class="cave-torch-glow" aria-hidden="true"></div>
+<div class="cave-stalactites" aria-hidden="true"></div>
+{{end}}
+
+{{define "foot"}}
+<div id="fx-layer" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
+{{end}}

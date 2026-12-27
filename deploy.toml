@@ -1,0 +1,16 @@
+# Deployed by roost (https://github.com/nick-gerrard/roost): when CI passes on main -> live.
+name = "poetryforneanderthals"
+subdomain = "poetryforneanderthals"
+on = "ci-pass"
+
+[backend]
+runtime = "go"
+workdir = "."
+project = "."
+build = "/snap/go/current/bin/go build -o poetryforneanderthals ."
+start = "poetryforneanderthals"
+health = "/healthz"
+
+[backend.env]
+NEANDER_ADDR = "127.0.0.1:{port}"
+NEANDER_DB = "neanderthals.db"
