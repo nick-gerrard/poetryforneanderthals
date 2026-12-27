@@ -43,7 +43,7 @@ func (a *App) fail(w http.ResponseWriter, r *http.Request, err error) {
 	case errors.Is(err, ErrRoomNotFound):
 		w.Header().Set("HX-Redirect", "/")
 		http.Error(w, "room not found", http.StatusNotFound)
-	case errors.Is(err, ErrNotBard), errors.Is(err, ErrOwnTeam), errors.Is(err, ErrWrongTeam):
+	case errors.Is(err, ErrNotBard), errors.Is(err, ErrOwnTeam), errors.Is(err, ErrWrongTeam), errors.Is(err, ErrSittingOut):
 		http.Error(w, err.Error(), http.StatusForbidden)
 	case errors.Is(err, ErrBadChoice):
 		http.Error(w, err.Error(), http.StatusBadRequest)
@@ -194,6 +194,9 @@ func (a *App) mutate(w http.ResponseWriter, r *http.Request, fn actionFunc) erro
 		me := rm.State.player(playerID(r))
 		if me == nil {
 			return forbidden("Join the room first")
+		}
+		if rm.State.Expire(a.nowMs()) {
+			return nil
 		}
 		err := fn(rm, me, r)
 		// Stale posts (e.g. a bonk and a tap on the same card) are harmless no-ops.

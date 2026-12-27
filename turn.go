@@ -89,6 +89,9 @@ func (s *State) Bonk(me *Player, turnNum, cardIdx int, rng *rand.Rand) error {
 	if me.Team == cur.Team {
 		return ErrOwnTeam
 	}
+	if s.isSittingOut(me) {
+		return ErrSittingOut
+	}
 	card := cur.ActiveCard
 	cur.Results = append(cur.Results, CardResult{
 		Card:         card,
@@ -115,6 +118,7 @@ func (s *State) finishTurn() {
 	}
 	s.Deadline = 0
 	s.Phase = PhaseRecap
+	s.clearSitOut()
 }
 
 func (s *State) Expire(nowMs int64) bool {
@@ -176,6 +180,7 @@ func (s *State) PlayAgain(rng *rand.Rand) error {
 	s.Deadline = 0
 	s.LastEvent = LastEvent{}
 	s.LastBardNum = map[Team]int{}
+	s.clearSitOut()
 	if !s.CanStart() {
 		s.Phase = PhaseLobby
 		return nil
@@ -194,6 +199,7 @@ func (s *State) EndGame() {
 	s.Deadline = 0
 	s.LastEvent = LastEvent{}
 	s.LastBardNum = map[Team]int{}
+	s.clearSitOut()
 }
 
 // ---------- scoring (derived from recorded outcomes) ----------

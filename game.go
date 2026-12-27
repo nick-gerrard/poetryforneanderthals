@@ -81,6 +81,7 @@ var (
 	ErrOwnTeam    = errors.New("You cannot bonk your own team")
 	ErrWrongTeam  = errors.New("Only players on the active team can be the Bard")
 	ErrBadChoice  = errors.New("Pick one of the options")
+	ErrSittingOut = errors.New("You sit out this turn")
 )
 
 type Settings struct {
@@ -90,10 +91,11 @@ type Settings struct {
 }
 
 type Player struct {
-	ID   string `json:"id"`  // secret cookie value: never render it
-	Num  int    `json:"num"` // public handle and join order
-	Nick string `json:"nick"`
-	Team Team   `json:"team"`
+	ID         string `json:"id"`  // secret cookie value: never render it
+	Num        int    `json:"num"` // public handle and join order
+	Nick       string `json:"nick"`
+	Team       Team   `json:"team"`
+	JoinedTurn int    `json:"joined_turn,omitempty"` // turn number if joined during PhaseTurn
 }
 
 type CardResult struct {
@@ -190,6 +192,28 @@ func (s *State) CanStart() bool {
 	return len(s.teamPlayers(TeamRock)) >= minPerTeam && len(s.teamPlayers(TeamTusk)) >= minPerTeam
 }
 
+func (s *State) CanSwitchTeam() bool {
+	switch s.Phase {
+	case PhaseLobby:
+		return true
+	case PhaseReady, PhaseRecap:
+		return !s.CanStart()
+	default:
+		return false
+	}
+}
+
+func (s *State) isSittingOut(p *Player) bool {
+	cur := s.CurrentTurn()
+	return s.Phase == PhaseTurn && cur != nil && p.JoinedTurn > 0 && p.JoinedTurn == cur.Number
+}
+
+func (s *State) clearSitOut() {
+	for _, p := range s.Players {
+		p.JoinedTurn = 0
+	}
+}
+
 // ---------- players & teams ----------
 
 func (s *State) Join(id, nick string) error {
@@ -209,13 +233,34 @@ func (s *State) Join(id, nick string) error {
 	if len(s.teamPlayers(TeamTusk)) < len(s.teamPlayers(TeamRock)) {
 		team = TeamTusk
 	}
-	s.Players = append(s.Players, &Player{
-		ID:   id,
-		Num:  s.num(),
-		Nick: nick,
-		Team: team,
-	})
+	joinedTurn := 0
+	if s.Phase == PhaseTurn {
+		if cur := s.CurrentTurn(); cur != nil {
+			joinedTurn = cur.Number
+		}
+	}
+	p := &Player{
+		ID:         id,
+		Num:        s.num(),
+		Nick:       nick,
+		Team:       team,
+		JoinedTurn: joinedTurn,
+	}
+	s.Players = append(s.Players, p)
+	if s.Phase == PhaseReady {
+		if cur := s.CurrentTurn(); cur != nil && cur.BardNum == 0 && p.Team == cur.Team {
+			cur.BardNum, cur.BardNick = p.Num, p.Nick
+		}
+	}
 	return nil
+}
+
+func (s *State) reassignReadyBard(cur *Turn) {
+	if next := s.nextBard(cur.Team); next != nil {
+		cur.BardNum, cur.BardNick = next.Num, next.Nick
+	} else {
+		cur.BardNum, cur.BardNick = 0, ""
+	}
 }
 
 func (s *State) Leave(id string) {
@@ -233,22 +278,30 @@ func (s *State) Leave(id string) {
 		return
 	}
 	if s.Phase == PhaseReady && cur.BardNum == p.Num {
-		if next := s.nextBard(cur.Team); next != nil {
-			cur.BardNum, cur.BardNick = next.Num, next.Nick
-		} else {
-			cur.BardNum, cur.BardNick = 0, ""
-		}
+		s.reassignReadyBard(cur)
 	}
 }
 
 func (s *State) SetTeam(me *Player, team Team) error {
-	if s.Phase != PhaseLobby {
+	if !s.CanSwitchTeam() {
 		return ErrPhase
 	}
 	if team != TeamRock && team != TeamTusk {
 		return ErrBadChoice
 	}
+	if me.Team == team {
+		return nil
+	}
 	me.Team = team
+	if s.Phase == PhaseReady {
+		if cur := s.CurrentTurn(); cur != nil {
+			if cur.BardNum == me.Num && me.Team != cur.Team {
+				s.reassignReadyBard(cur)
+			} else if cur.BardNum == 0 && me.Team == cur.Team {
+				cur.BardNum, cur.BardNick = me.Num, me.Nick
+			}
+		}
+	}
 	return nil
 }
 
@@ -281,6 +334,7 @@ func (s *State) StartGame(rng *rand.Rand) error {
 	s.Deadline = 0
 	s.LastEvent = LastEvent{}
 	s.LastBardNum = map[Team]int{}
+	s.clearSitOut()
 	startTeam := TeamRock
 	if rng.IntN(2) == 1 {
 		startTeam = TeamTusk
