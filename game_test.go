@@ -338,6 +338,11 @@ func TestRecapCorrectionsDeriveScores(t *testing.T) {
 }
 
 func TestDeckNoRepeatAcrossGames(t *testing.T) {
+	// A 12-card deck lets the test run through the whole deck.
+	full := deck
+	deck = full[:12]
+	t.Cleanup(func() { deck = full })
+
 	rng := testRNG(70)
 	s, _, _, _, _ := fourPlayerState(t)
 	s.Settings.TurnsPerTeam = 2
