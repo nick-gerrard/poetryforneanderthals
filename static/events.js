@@ -77,7 +77,8 @@
         PFN.sound.buzz([25, 30, 45]);
       }
     } else if (kind === 'easy' || kind === 'bank') {
-      showBanner('score', '+1', '');
+      // Easy only marks the word; the point is banked on "Take 1".
+      showBanner('score', kind === 'easy' ? 'Got it!' : '+1', '');
       spawnSparks(8);
       if (PFN.sound) {
         PFN.sound.chime(false);

@@ -34,7 +34,7 @@
 
 .timer {
   font-family: var(--display);
-  font-size: 2.15rem;
+  font-size: 3.2rem;
   line-height: 1;
   color: var(--ember-hot);
   font-variant-numeric: tabular-nums;
@@ -98,7 +98,7 @@ body.urgent .torch-tip-flame { animation: flame-gutter 0.35s ease-in-out infinit
 
 .slab-btn, .slab-tier {
   width: 100%;
-  min-height: 92px;
+  min-height: 17dvh;
   padding: 14px 14px 14px 12px;
   display: flex;
   align-items: center;
@@ -137,14 +137,15 @@ body.urgent .torch-tip-flame { animation: flame-gutter 0.35s ease-in-out infinit
 .slab-word-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .slab-word {
   font-family: var(--display);
-  font-size: clamp(1.3rem, 5.6vw, 1.95rem);
-  line-height: 1.12;
+  font-size: clamp(2rem, 10.5vw, 3.1rem);
+  line-height: 1.02;
   letter-spacing: 0.02em;
   color: var(--slab-ink);
   overflow-wrap: break-word;
   word-break: break-word;
 }
 .slab-tag { display: inline-block; align-self: flex-start; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #78350f; }
+.slab-hard { min-height: 21dvh; }
 .slab-crack { height: 3px; margin: 0 12px; background: linear-gradient(90deg, transparent, #6e5235 15%, #3d2a18 50%, #6e5235 85%, transparent); opacity: 0.75; }
 
 .bard-prompt { text-align: center; font-weight: 700; color: var(--ember-hot); margin: 0 0 10px; }
@@ -154,7 +155,7 @@ body.urgent .torch-tip-flame { animation: flame-gutter 0.35s ease-in-out infinit
 /* ---------- opponent giant wooden club ---------- */
 .club-btn {
   width: 100%;
-  min-height: 126px;
+  min-height: 24dvh;
   padding: 12px 18px;
   display: flex;
   align-items: center;
@@ -170,7 +171,7 @@ body.urgent .torch-tip-flame { animation: flame-gutter 0.35s ease-in-out infinit
   transition: transform 0.08s ease;
 }
 .club-btn:active { transform: scale(0.97) rotate(-2deg); }
-.club-art { width: 58px; height: 104px; object-fit: contain; transform: rotate(-18deg); transform-origin: 50% 85%; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.7)); }
+.club-art { width: 90px; height: 160px; object-fit: contain; transform: rotate(-18deg); transform-origin: 50% 85%; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.7)); }
 .club-btn.swinging .club-art { animation: club-swing 0.38s cubic-bezier(0.2, 0.9, 0.3, 1); }
 @keyframes club-swing {
   0% { transform: rotate(-18deg) scale(1); }
@@ -179,13 +180,13 @@ body.urgent .torch-tip-flame { animation: flame-gutter 0.35s ease-in-out infinit
   100% { transform: rotate(-18deg) scale(1); }
 }
 .club-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; }
-.club-label { font-family: var(--display); font-size: 3rem; letter-spacing: 0.05em; text-shadow: 0 3px 0 #2b0702; }
+.club-label { font-family: var(--display); font-size: 4.6rem; letter-spacing: 0.05em; text-shadow: 0 3px 0 #2b0702; }
 .club-sub { font-family: var(--display); font-size: 1.15rem; color: #ffd8bd; margin-top: 2px; }
 
 /* ---------- teammate & resolved ---------- */
 .mate-callout { background: rgba(24, 16, 12, 0.88); border: 2px solid #59402d; border-radius: 8px 12px 9px 10px; padding: 20px 14px; text-align: center; }
-.mate-mural { width: 145px; height: auto; display: block; margin: 0 auto 10px; opacity: 0.82; }
-.mate-shout { font-size: 2rem; color: var(--ember-hot); margin-bottom: 6px; }
+.mate-mural { width: 230px; height: auto; display: block; margin: 0 auto 10px; opacity: 0.82; }
+.mate-shout { font-size: 3rem; color: var(--ember-hot); margin-bottom: 6px; }
 .easy-got { margin-top: 14px; padding: 12px; background: var(--slab-bg); color: var(--slab-ink); border: 2px solid #8a6439; border-radius: 6px; display: flex; align-items: center; gap: 12px; text-align: left; }
 .easy-got-body { display: flex; flex-direction: column; min-width: 0; }
 

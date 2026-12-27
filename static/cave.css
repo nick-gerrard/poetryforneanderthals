@@ -42,7 +42,7 @@ body {
   font-size: 16px;
   line-height: 1.45;
   color: var(--bone);
-  background: var(--cave-void);
+  /* No background here: it would paint over the fixed .cave-bg layers. */
   overflow-x: hidden;
   position: relative;
 }
@@ -54,7 +54,7 @@ body {
   z-index: -3;
   background-color: #120c08;
   background-image:
-    radial-gradient(ellipse 95% 75% at var(--torch-x) var(--torch-y), rgba(210, 112, 38, 0.28), rgba(45, 22, 10, 0.55) 55%, rgba(8, 5, 3, 0.94) 100%),
+    radial-gradient(ellipse 95% 75% at var(--torch-x) var(--torch-y), rgba(230, 130, 50, 0.3), rgba(45, 22, 10, 0.35) 55%, rgba(8, 5, 3, 0.85) 100%),
     url("/static/art/rock.svg");
   background-size: 100% 100%, 420px 420px;
   background-repeat: no-repeat, repeat;
@@ -269,7 +269,8 @@ input::placeholder { color: #8c765d; }
   transform-origin: 50% 90%;
 }
 .carved-title {
-  font-size: clamp(2.15rem, 9vw, 2.85rem);
+  font-size: clamp(2.6rem, 15vw, 5.2rem);
+  line-height: 0.95;
   color: #f6e7ca;
   text-shadow: 0 2px 0 #4d2a12, 0 4px 0 #1f0f06, 0 0 22px rgba(255, 148, 42, 0.32);
   margin-bottom: 8px;
