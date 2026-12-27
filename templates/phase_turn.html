@@ -1,0 +1,64 @@
+{{define "phase_turn"}}
+<section class="scoreboard" aria-label="Scores">
+  <div class="score-cell{{if eq .ActiveTeam "rock"}} active{{end}}"><span>Rock</span><strong>{{.RockScore}}</strong></div>
+  <div class="score-cell{{if eq .ActiveTeam "tusk"}} active{{end}}"><span>Tusk</span><strong>{{.TuskScore}}</strong></div>
+</section>
+<section class="card">
+  <div class="row between">
+    <div>
+      <p class="meta">Turn {{.TurnNum}} of {{.TotalTurns}} · {{.ActiveTeamLabel}}</p>
+      <p class="quiet">Bard: <strong>{{.BardNick}}</strong> · Turn: <strong>{{.TurnPoints}}</strong></p>
+    </div>
+    <div class="timer" role="timer" data-remaining-ms="{{.RemainingMs}}" data-turn="{{.TurnNum}}"></div>
+  </div>
+
+  {{if .ShowFullCard}}
+  <div class="prompt-card" data-card="{{.CardIndex}}">
+    <div class="prompt-tier{{if .EasyMarked}} marked{{end}}">
+      <span class="tier-label">Easy (1 pt){{if .EasyMarked}} · Got it!{{end}}</span>
+      <strong class="prompt-word">{{.CardEasy}}</strong>
+    </div>
+    <div class="prompt-tier">
+      <span class="tier-label">Hard (3 pts)</span>
+      <strong class="prompt-word">{{.CardHard}}</strong>
+    </div>
+  </div>
+  {{else}}
+  <div class="prompt-card hidden-card">
+    <p class="quiet">Listen to {{.BardNick}} and guess!</p>
+    {{if .ShowEasyOnly}}
+    <div class="prompt-tier marked">
+      <span class="tier-label">Easy guessed (1 pt) — keep going for 3!</span>
+      <strong class="prompt-word">{{.CardEasy}}</strong>
+    </div>
+    {{end}}
+  </div>
+  {{end}}
+
+  {{if .IsBard}}
+  <div class="actions-grid">
+    <button type="button" class="btn" hx-post="/r/{{.Code}}/easy" hx-vals='{"turn":"{{.TurnNum}}","card":"{{.CardIndex}}"}'{{if .EasyMarked}} disabled{{end}}>Easy (+1)</button>
+    <button type="button" class="btn primary" hx-post="/r/{{.Code}}/hard" hx-vals='{"turn":"{{.TurnNum}}","card":"{{.CardIndex}}"}'>Hard (+3)</button>
+    <button type="button" class="btn wide" hx-post="/r/{{.Code}}/next" hx-vals='{"turn":"{{.TurnNum}}","card":"{{.CardIndex}}"}'>{{if .EasyMarked}}Bank 1 pt &amp; next{{else}}Skip ({{if .OopsCost}}-{{.OopsCost}}{{else}}0{{end}}){{end}}</button>
+  </div>
+  {{else if .IsOpponent}}
+  <div class="actions">
+    <button type="button" class="btn danger wide" hx-post="/r/{{.Code}}/bonk" hx-vals='{"turn":"{{.TurnNum}}","card":"{{.CardIndex}}"}'>Bonk! ({{if .OopsCost}}-{{.OopsCost}}{{else}}0{{end}})</button>
+  </div>
+  {{end}}
+</section>
+
+{{if .Resolved}}
+<section class="card">
+  <h3>This turn so far</h3>
+  <ul class="list">
+    {{range .Resolved}}
+    <li>
+      <span class="grow"><strong>{{.Easy}}</strong> / {{.Hard}}{{if .BonkedBy}} <small>(bonked by {{.BonkedBy}})</small>{{end}}</span>
+      <span class="badge">{{.PointsLabel}}</span>
+    </li>
+    {{end}}
+  </ul>
+</section>
+{{end}}
+{{end}}

@@ -1,0 +1,3 @@
+{{define "rooms"}}{{if .}}<ul class="list">{{range .}}
+<li><b class="code">{{.Code}}</b><span class="grow">{{.Status}}, {{.Players}} {{if eq .Players 1}}player{{else}}players{{end}}</span><a class="btn small" href="/r/{{.Code}}">Join</a></li>{{end}}</ul>
+{{else}}<p class="quiet">No open rooms right now.</p>{{end}}{{end}}

@@ -1,0 +1,20 @@
+{{define "phase_ready"}}
+<section class="scoreboard" aria-label="Scores">
+  <div class="score-cell{{if eq .ActiveTeam "rock"}} active{{end}}"><span>Rock</span><strong>{{.RockScore}}</strong></div>
+  <div class="score-cell{{if eq .ActiveTeam "tusk"}} active{{end}}"><span>Tusk</span><strong>{{.TuskScore}}</strong></div>
+</section>
+<section class="card">
+  <p class="meta">Turn {{.TurnNum}} of {{.TotalTurns}}</p>
+  <h2>{{.ActiveTeamLabel}} is up</h2>
+  <p>Bard: <strong>{{.BardNick}}</strong>{{if .IsBard}} (you){{end}}</p>
+  {{if .IsBard}}
+    <p class="quiet">Use only one-syllable words to help your team guess.</p>
+    <button type="button" class="btn primary wide" hx-post="/r/{{.Code}}/go" hx-vals='{"turn":"{{.TurnNum}}"}'>Start turn</button>
+  {{else if .CanClaimBard}}
+    <p class="quiet">Waiting for {{.BardNick}} to start the clock.</p>
+    <button type="button" class="btn wide" hx-post="/r/{{.Code}}/bard">I will be the bard</button>
+  {{else}}
+    <p class="quiet">Waiting for {{.BardNick}} to start the clock. Watch for multi-syllable words to bonk!</p>
+  {{end}}
+</section>
+{{end}}

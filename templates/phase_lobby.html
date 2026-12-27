@@ -1,0 +1,42 @@
+{{define "phase_lobby"}}
+<section class="card">
+  <div class="row between">
+    <h2>Teams</h2>
+    <button type="button" class="btn small" hx-post="/r/{{.Code}}/shuffle">Shuffle teams</button>
+  </div>
+  <div class="teams">
+    <div class="team-box">
+      <div class="row between">
+        <h3>Rock ({{len .RockPlayers}})</h3>
+        <button type="button" class="btn small" hx-post="/r/{{.Code}}/team" hx-vals='{"team":"rock"}'{{if eq .Me.Team "rock"}} disabled{{end}}>Join Rock</button>
+      </div>
+      <ul class="chips">{{range .RockPlayers}}<li{{if .You}} class="you"{{end}}>{{.Nick}}</li>{{else}}<li class="quiet">No players yet</li>{{end}}</ul>
+    </div>
+    <div class="team-box">
+      <div class="row between">
+        <h3>Tusk ({{len .TuskPlayers}})</h3>
+        <button type="button" class="btn small" hx-post="/r/{{.Code}}/team" hx-vals='{"team":"tusk"}'{{if eq .Me.Team "tusk"}} disabled{{end}}>Join Tusk</button>
+      </div>
+      <ul class="chips">{{range .TuskPlayers}}<li{{if .You}} class="you"{{end}}>{{.Nick}}</li>{{else}}<li class="quiet">No players yet</li>{{end}}</ul>
+    </div>
+  </div>
+  <button type="button" class="btn primary wide" hx-post="/r/{{.Code}}/start"{{if not .CanStart}} disabled{{end}}>Start game</button>
+  {{if not .CanStart}}<p class="quiet">Each team needs at least 2 players to start.</p>{{end}}
+</section>
+<section class="card">
+  <h2>Settings</h2>
+  {{range .Options}}{{$name := .Name}}
+  <div class="option" role="group" aria-label="{{.Label}}">
+    <span>{{.Label}}</span>
+    <div class="seg">{{range .Choices}}<button type="button" aria-pressed="{{.On}}" hx-post="/r/{{$.Code}}/settings" hx-vals='{"{{$name}}":"{{.Value}}"}'>{{.Label}}</button>{{end}}</div>
+  </div>
+  {{end}}
+  <div class="option" role="group" aria-label="Who can find this room">
+    <span>Room</span>
+    <div class="seg">
+      <button type="button" aria-pressed="{{not .Public}}" hx-post="/r/{{.Code}}/settings" hx-vals='{"public":"0"}'>Private</button>
+      <button type="button" aria-pressed="{{.Public}}" hx-post="/r/{{.Code}}/settings" hx-vals='{"public":"1"}'>Listed</button>
+    </div>
+  </div>
+</section>
+{{end}}

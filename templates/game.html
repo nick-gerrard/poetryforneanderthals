@@ -1,0 +1,29 @@
+{{define "game"}}<div id="game"
+  hx-get="/r/{{.Code}}/state?v={{.Version}}"
+  hx-trigger="every {{.PollMs}}ms, refresh"
+  hx-target="#game"
+  hx-swap="outerHTML"
+  data-phase="{{.Phase}}"
+  data-turn="{{.TurnNum}}"
+  data-event-seq="{{.LastEvent.Seq}}"
+  data-event-kind="{{.LastEvent.Kind}}"
+  data-event-points="{{.LastEvent.Points}}"
+  data-event-by="{{.LastEvent.By}}"
+  data-event-easy="{{.LastEvent.Easy}}"
+  data-event-hard="{{.LastEvent.Hard}}">
+{{if eq .Phase "lobby"}}
+  {{template "phase_lobby" .}}
+{{else if eq .Phase "ready"}}
+  {{template "phase_ready" .}}
+{{else if eq .Phase "turn"}}
+  {{template "phase_turn" .}}
+{{else if eq .Phase "recap"}}
+  {{template "phase_recap" .}}
+{{else}}
+  {{template "phase_over" .}}
+{{end}}
+<footer class="footer-act">
+  {{if ne .Phase "lobby"}}<button type="button" class="link" hx-post="/r/{{.Code}}/end" hx-confirm="End this game for everyone and return to the lobby?">End game</button>{{end}}
+  <button type="button" class="link" hx-post="/r/{{.Code}}/leave" hx-confirm="Leave this room?">Leave room</button>
+</footer>
+</div>{{end}}

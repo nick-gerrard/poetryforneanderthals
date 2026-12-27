@@ -1,0 +1,24 @@
+{{define "phase_over"}}
+<section class="card">
+  <h2>{{.WinnerLabel}}</h2>
+  <div class="scoreboard" aria-label="Final scores">
+    <div class="score-cell"><span>Rock</span><strong>{{.RockScore}}</strong></div>
+    <div class="score-cell"><span>Tusk</span><strong>{{.TuskScore}}</strong></div>
+  </div>
+  <dl class="awards">
+    {{if .BestTurns}}
+    <dt>Best single turn</dt>
+    <dd>{{range $i, $t := .BestTurns}}{{if $i}}, {{end}}{{$t.BardNick}} ({{$t.TeamLabel}}, {{$t.Points}} pts){{end}}</dd>
+    {{end}}
+    {{if .BestBards}}
+    <dt>Best bard</dt>
+    <dd>{{range $i, $b := .BestBards}}{{if $i}}, {{end}}{{$b.Nick}} ({{$b.Value}} pts){{end}}</dd>
+    {{end}}
+    {{if .MostBonks}}
+    <dt>Most bonks given</dt>
+    <dd>{{range $i, $b := .MostBonks}}{{if $i}}, {{end}}{{$b.Nick}} ({{$b.Value}}){{end}}</dd>
+    {{end}}
+  </dl>
+  <button type="button" class="btn primary wide" hx-post="/r/{{.Code}}/play-again">Play again</button>
+</section>
+{{end}}

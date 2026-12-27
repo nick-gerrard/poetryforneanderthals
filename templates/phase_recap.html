@@ -1,0 +1,28 @@
+{{define "phase_recap"}}
+<section class="scoreboard" aria-label="Scores">
+  <div class="score-cell{{if eq .ActiveTeam "rock"}} active{{end}}"><span>Rock</span><strong>{{.RockScore}}</strong></div>
+  <div class="score-cell{{if eq .ActiveTeam "tusk"}} active{{end}}"><span>Tusk</span><strong>{{.TuskScore}}</strong></div>
+</section>
+<section class="card">
+  <p class="meta">Turn {{.TurnNum}} of {{.TotalTurns}} recap · {{.ActiveTeamLabel}} ({{.BardNick}})</p>
+  <h2>Turn total: {{.TurnPoints}}</h2>
+  <p class="quiet">Tap any outcome to fix a dispute.</p>
+  <ul class="recap-list">
+    {{range .Results}}
+    <li class="recap-item">
+      <div class="recap-words">
+        <strong>{{.Easy}}</strong> / <span>{{.Hard}}</span>
+        {{if .BonkedBy}}<small>Bonked by {{.BonkedBy}}</small>{{end}}
+      </div>
+      <div class="seg" role="group" aria-label="Outcome for {{.Easy}}">
+        <button type="button" aria-pressed="{{eq .OutcomeGroup "3"}}" hx-post="/r/{{$.Code}}/correct" hx-vals='{"turn":"{{$.TurnNum}}","idx":"{{.Idx}}","outcome":"3"}'>+3</button>
+        <button type="button" aria-pressed="{{eq .OutcomeGroup "1"}}" hx-post="/r/{{$.Code}}/correct" hx-vals='{"turn":"{{$.TurnNum}}","idx":"{{.Idx}}","outcome":"1"}'>+1</button>
+        <button type="button" aria-pressed="{{eq .OutcomeGroup "0"}}" hx-post="/r/{{$.Code}}/correct" hx-vals='{"turn":"{{$.TurnNum}}","idx":"{{.Idx}}","outcome":"0"}'>0</button>
+        <button type="button" aria-pressed="{{eq .OutcomeGroup "oops"}}" hx-post="/r/{{$.Code}}/correct" hx-vals='{"turn":"{{$.TurnNum}}","idx":"{{.Idx}}","outcome":"oops"}'>Oops</button>
+      </div>
+    </li>
+    {{end}}
+  </ul>
+  <button type="button" class="btn primary wide" hx-post="/r/{{.Code}}/next-turn" hx-vals='{"turn":"{{.TurnNum}}"}'>{{if .IsLastTurn}}See final results{{else}}Next turn{{end}}</button>
+</section>
+{{end}}
