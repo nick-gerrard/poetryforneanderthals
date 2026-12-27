@@ -1,23 +1,41 @@
 {{template "head" .}}
-<main class="gate">
-  <h1>Poetry for Neanderthals</h1>
-  <p class="lede">Get your team to say the word, using only one-syllable words.</p>
-  {{if .Error}}<p class="form-error" role="alert">{{.Error}}</p>{{end}}
-  <form method="post" action="/create" class="card gate-form">
-    <label for="nick">Your name</label>
-    <input id="nick" name="nickname" value="{{.Nick}}" maxlength="20" required autocomplete="nickname">
-    <button class="btn primary" type="submit">Create a room</button>
-    <label class="check" for="public"><input id="public" type="checkbox" name="public" value="1"> List it under open rooms</label>
-    <hr>
-    <label for="code">Room code</label>
-    <div class="row">
-      <input id="code" name="code" value="{{.Code}}" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABCD">
-      <button class="btn" type="submit" formaction="/join">Join</button>
+<main class="gate home-cave" data-torch-track="1">
+  <header class="carved-hero">
+    <img class="mural mural-bison" src="/static/art/bison.svg?v={{.AssetV}}" alt="" aria-hidden="true">
+    <img class="mural mural-mammoth" src="/static/art/mammoth.svg?v={{.AssetV}}" alt="" aria-hidden="true">
+    <div class="hero-flame-wrap" aria-hidden="true">
+      <img class="hero-flame" src="/static/art/flame.svg?v={{.AssetV}}" alt="">
     </div>
-  </form>
-  <section class="card">
-    <h2>Open rooms</h2>
-    <div id="lobby-list" hx-get="/lobby" hx-trigger="load, every 5s"></div>
-  </section>
+    <h1 class="carved-title">Poetry for Neanderthals</h1>
+    <p class="lede">Make your team say the word. Use just short words!</p>
+  </header>
+
+  {{if .Error}}<p class="form-error" role="alert">{{.Error}}</p>{{end}}
+
+  <div class="home-grid">
+    <form method="post" action="/create" class="stone-panel gate-form">
+      <label for="nick">Your name</label>
+      <input id="nick" name="nickname" value="{{.Nick}}" maxlength="20" required autocomplete="nickname" placeholder="Grog">
+      <button class="btn primary wide" type="submit">Make a cave</button>
+      <label class="check" for="public">
+        <input id="public" type="checkbox" name="public" value="1">
+        <span>Show in live rooms</span>
+      </label>
+
+      <div class="stone-sep" aria-hidden="true"><span>or</span></div>
+
+      <label for="code">Room code</label>
+      <div class="row">
+        <input id="code" name="code" value="{{.Code}}" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABCD">
+        <button class="btn" type="submit" formaction="/join">Join the cave</button>
+      </div>
+    </form>
+
+    <section class="stone-panel open-rooms">
+      <h2>Live rooms</h2>
+      <div id="lobby-list" hx-get="/lobby" hx-trigger="load, every 5s"></div>
+      <img class="mural-strip" src="/static/art/hunters.svg?v={{.AssetV}}" alt="" aria-hidden="true">
+    </section>
+  </div>
 </main>
 {{template "foot" .}}

@@ -1,61 +1,137 @@
 {{define "phase_turn"}}
 <section class="scoreboard" aria-label="Scores">
-  <div class="score-cell{{if eq .ActiveTeam "rock"}} active{{end}}"><span>Rock</span><strong>{{.RockScore}}</strong></div>
-  <div class="score-cell{{if eq .ActiveTeam "tusk"}} active{{end}}"><span>Tusk</span><strong>{{.TuskScore}}</strong></div>
+  <div class="score-cell score-rock{{if eq .ActiveTeam "rock"}} active{{end}}">
+    <span class="score-team"><img class="score-crest" src="/static/art/hand-solid.svg?v={{.AssetV}}" alt="" aria-hidden="true">Rock</span>
+    <strong>{{.RockScore}}</strong>
+  </div>
+  <div class="score-cell score-tusk{{if eq .ActiveTeam "tusk"}} active{{end}}">
+    <span class="score-team"><img class="score-crest" src="/static/art/tusk.svg?v={{.AssetV}}" alt="" aria-hidden="true">Tusk</span>
+    <strong>{{.TuskScore}}</strong>
+  </div>
 </section>
-<section class="card">
-  <div class="row between">
-    <div>
-      <p class="meta">Turn {{.TurnNum}} of {{.TotalTurns}} · {{.ActiveTeamLabel}}</p>
-      <p class="quiet">Bard: <strong>{{.BardNick}}</strong> · Turn: <strong>{{.TurnPoints}}</strong></p>
-    </div>
-    <div class="timer" role="timer" data-remaining-ms="{{.RemainingMs}}" data-turn="{{.TurnNum}}"></div>
-  </div>
 
-  {{if .ShowFullCard}}
-  <div class="prompt-card" data-card="{{.CardIndex}}">
-    <div class="prompt-tier{{if .EasyMarked}} marked{{end}}">
-      <span class="tier-label">Easy (1 pt){{if .EasyMarked}} · Got it!{{end}}</span>
-      <strong class="prompt-word">{{.CardEasy}}</strong>
+<section class="turn-stage turn-{{.ActiveTeam}}">
+  <div class="torch-hud">
+    <div class="row between torch-meta">
+      <div class="turn-who">
+        <span class="meta">Turn {{.TurnNum}} of {{.TotalTurns}} · {{.ActiveTeamLabel}}</span>
+        <span class="turn-bard">Bard: <strong>{{.BardNick}}</strong> · Turn: <strong class="turn-pts">{{.TurnPoints}}</strong></span>
+      </div>
+      <div class="timer" role="timer" data-remaining-ms="{{.RemainingMs}}" data-total-ms="{{.TotalMs}}" data-turn="{{.TurnNum}}"></div>
     </div>
-    <div class="prompt-tier">
-      <span class="tier-label">Hard (3 pts)</span>
-      <strong class="prompt-word">{{.CardHard}}</strong>
+    <div class="torch-track" aria-hidden="true">
+      <div class="torch-shaft">
+        <div class="torch-burn">
+          <img class="torch-tip-flame" src="/static/art/flame.svg?v={{.AssetV}}" alt="">
+        </div>
+      </div>
     </div>
   </div>
-  {{else}}
-  <div class="prompt-card hidden-card">
-    <p class="quiet">Listen to {{.BardNick}} and guess!</p>
-    {{if .ShowEasyOnly}}
-    <div class="prompt-tier marked">
-      <span class="tier-label">Easy guessed (1 pt) — keep going for 3!</span>
-      <strong class="prompt-word">{{.CardEasy}}</strong>
-    </div>
-    {{end}}
-  </div>
-  {{end}}
 
   {{if .IsBard}}
-  <div class="actions-grid">
-    <button type="button" class="btn" hx-post="/r/{{.Code}}/easy" hx-vals='{"turn":"{{.TurnNum}}","card":"{{.CardIndex}}"}'{{if .EasyMarked}} disabled{{end}}>Easy (+1)</button>
-    <button type="button" class="btn primary" hx-post="/r/{{.Code}}/hard" hx-vals='{"turn":"{{.TurnNum}}","card":"{{.CardIndex}}"}'>Hard (+3)</button>
-    <button type="button" class="btn wide" hx-post="/r/{{.Code}}/next" hx-vals='{"turn":"{{.TurnNum}}","card":"{{.CardIndex}}"}'>{{if .EasyMarked}}Bank 1 pt &amp; next{{else}}Skip ({{if .OopsCost}}-{{.OopsCost}}{{else}}0{{end}}){{end}}</button>
+  <div class="turn-main bard-layout">
+    <div class="stone-slab interactive" data-card="{{.CardIndex}}">
+      <button type="button"
+        class="slab-btn slab-easy{{if .EasyMarked}} marked{{end}}"
+        hx-post="/r/{{.Code}}/easy"
+        hx-vals='{"turn":"{{.TurnNum}}","card":"{{.CardIndex}}"}'
+        {{if .EasyMarked}}disabled{{end}}
+        aria-label="Mark 1-point word {{.CardEasy}}">
+        <span class="carved-pts">+1</span>
+        <span class="slab-word-wrap">
+          <strong class="slab-word">{{.CardEasy}}</strong>
+          {{if .EasyMarked}}<span class="slab-tag">Got it!</span>{{end}}
+        </span>
+      </button>
+
+      <div class="slab-crack" aria-hidden="true"></div>
+
+      <button type="button"
+        class="slab-btn slab-hard"
+        hx-post="/r/{{.Code}}/hard"
+        hx-vals='{"turn":"{{.TurnNum}}","card":"{{.CardIndex}}"}'
+        aria-label="Score 3-point phrase {{.CardHard}}">
+        <span class="carved-pts">+3</span>
+        <span class="slab-word-wrap">
+          <strong class="slab-word">{{.CardHard}}</strong>
+        </span>
+      </button>
+    </div>
+
+    {{if .EasyMarked}}
+    <p class="bard-prompt">They got it! Take 1 or push for 3</p>
+    {{else}}
+    <p class="bard-prompt">Use short words!</p>
+    {{end}}
+
+    <button type="button"
+      class="btn thumb-btn wide{{if .EasyMarked}} take-one{{else}} skip-btn{{end}}"
+      hx-post="/r/{{.Code}}/next"
+      hx-vals='{"turn":"{{.TurnNum}}","card":"{{.CardIndex}}"}'>
+      {{if .EasyMarked}}Take 1{{else}}Skip{{if .OopsCost}} (-{{.OopsCost}}){{end}}{{end}}
+    </button>
   </div>
+
   {{else if .IsOpponent}}
-  <div class="actions">
-    <button type="button" class="btn danger wide" hx-post="/r/{{.Code}}/bonk" hx-vals='{"turn":"{{.TurnNum}}","card":"{{.CardIndex}}"}'>Bonk! ({{if .OopsCost}}-{{.OopsCost}}{{else}}0{{end}})</button>
+  <div class="turn-main opp-layout">
+    <div class="stone-slab readonly" data-card="{{.CardIndex}}">
+      <div class="slab-tier slab-easy{{if .EasyMarked}} marked{{end}}">
+        <span class="carved-pts">+1</span>
+        <span class="slab-word-wrap">
+          <strong class="slab-word">{{.CardEasy}}</strong>
+          {{if .EasyMarked}}<span class="slab-tag">Got it!</span>{{end}}
+        </span>
+      </div>
+      <div class="slab-crack" aria-hidden="true"></div>
+      <div class="slab-tier slab-hard">
+        <span class="carved-pts">+3</span>
+        <span class="slab-word-wrap">
+          <strong class="slab-word">{{.CardHard}}</strong>
+        </span>
+      </div>
+    </div>
+
+    <button type="button"
+      class="club-btn"
+      hx-post="/r/{{.Code}}/bonk"
+      hx-vals='{"turn":"{{.TurnNum}}","card":"{{.CardIndex}}"}'
+      aria-label="Bonk for using a multi-syllable word">
+      <img class="club-art" src="/static/art/club.svg?v={{.AssetV}}" alt="" aria-hidden="true">
+      <span class="club-text">
+        <span class="club-label">NO!</span>
+        <span class="club-sub">Bonk{{if .OopsCost}} (-{{.OopsCost}}){{end}}</span>
+      </span>
+    </button>
+  </div>
+
+  {{else}}
+  <div class="turn-main mate-layout">
+    <div class="mate-callout">
+      <img class="mate-mural" src="/static/art/deer.svg?v={{.AssetV}}" alt="" aria-hidden="true">
+      <h2 class="mate-shout">Yell what you think!</h2>
+      <p class="quiet">Hear <strong>{{.BardNick}}</strong> and shout it out.</p>
+      {{if .ShowEasyOnly}}
+      <div class="easy-got">
+        <span class="carved-pts">+1</span>
+        <div class="easy-got-body">
+          <span class="slab-tag">They got it! Push for 3!</span>
+          <strong class="slab-word">{{.CardEasy}}</strong>
+        </div>
+      </div>
+      {{end}}
+    </div>
   </div>
   {{end}}
 </section>
 
 {{if .Resolved}}
-<section class="card">
-  <h3>This turn so far</h3>
-  <ul class="list">
+<section class="stone-panel resolved-panel">
+  <h3>This turn</h3>
+  <ul class="resolved-list">
     {{range .Resolved}}
-    <li>
-      <span class="grow"><strong>{{.Easy}}</strong> / {{.Hard}}{{if .BonkedBy}} <small>(bonked by {{.BonkedBy}})</small>{{end}}</span>
-      <span class="badge">{{.PointsLabel}}</span>
+    <li class="resolved-row outcome-{{.OutcomeGroup}}">
+      <span class="grow"><strong>{{.Easy}}</strong> <span class="slash">/</span> {{.Hard}}{{if .BonkedBy}} <small class="bonk-by">Bonk by {{.BonkedBy}}</small>{{end}}</span>
+      <span class="pts-pill">{{.PointsLabel}}</span>
     </li>
     {{end}}
   </ul>

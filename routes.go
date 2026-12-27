@@ -110,12 +110,17 @@ func NewApp(store *Store) (*App, error) {
 		return nil, err
 	}
 	h := sha256.New()
-	for _, f := range []string{"static/style.css", "static/htmx.min.js", "static/app.js", "static/favicon.svg"} {
-		b, err := fs.ReadFile(assets, f)
-		if err != nil {
-			return nil, err
+	err = fs.WalkDir(assets, "static", func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
 		}
+		b, err := fs.ReadFile(assets, path)
+		h.Write([]byte(path))
 		h.Write(b)
+		return err
+	})
+	if err != nil {
+		return nil, err
 	}
 	return &App{
 		store:         store,

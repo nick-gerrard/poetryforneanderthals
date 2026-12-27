@@ -1,13 +1,21 @@
 {{template "head" .}}
-<main class="gate">
-  <h1>Poetry for Neanderthals</h1>
-  <p class="lede">Joining room <b class="code">{{.Code}}</b></p>
+<main class="gate home-cave" data-torch-track="1">
+  <header class="carved-hero compact">
+    <div class="hero-flame-wrap" aria-hidden="true">
+      <img class="hero-flame" src="/static/art/flame.svg?v={{.AssetV}}" alt="">
+    </div>
+    <h1 class="carved-title">Poetry for Neanderthals</h1>
+    <p class="lede">Join room <b class="code">{{.Code}}</b></p>
+  </header>
+
   {{if .Error}}<p class="form-error" role="alert">{{.Error}}</p>{{end}}
-  <form method="post" action="/r/{{.Code}}/join" class="card gate-form">
+
+  <form method="post" action="/r/{{.Code}}/join" class="stone-panel gate-form">
     <label for="nick">Your name</label>
-    <input id="nick" name="nickname" value="{{.Nick}}" maxlength="20" required autofocus autocomplete="nickname">
-    <button class="btn primary" type="submit">Join room</button>
+    <input id="nick" name="nickname" value="{{.Nick}}" maxlength="20" required autofocus autocomplete="nickname" placeholder="Grog">
+    <button class="btn primary wide" type="submit">Join the cave</button>
   </form>
-  <p><a href="/">Back to start</a></p>
+
+  <p class="back-row"><a class="link" href="/">Back to start</a></p>
 </main>
 {{template "foot" .}}

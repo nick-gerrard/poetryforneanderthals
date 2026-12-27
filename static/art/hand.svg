@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 170">
+  <filter id="spray" x="-40%" y="-30%" width="180%" height="160%" color-interpolation-filters="sRGB">
+    <feMorphology in="SourceAlpha" operator="dilate" radius="11" result="dil"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.45" numOctaves="2" seed="4" result="t"/>
+    <feDisplacementMap in="dil" in2="t" scale="20" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+    <feComposite in="rough" in2="SourceAlpha" operator="out" result="halo"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="12" result="s"/>
+    <feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -5 0 0 0 3.9" result="speck"/>
+    <feComposite in="halo" in2="speck" operator="in" result="eroded"/>
+    <feFlood flood-color="#c0532c"/>
+    <feComposite in2="eroded" operator="in"/>
+  </filter>
+  <g filter="url(#spray)" transform="translate(8 8)">
+    <g stroke="#000" stroke-width="13" stroke-linecap="round" fill="none">
+      <path d="M40 86 L27 52"/>
+      <path d="M52 78 L45 30"/>
+      <path d="M66 74 L67 22"/>
+      <path d="M80 78 L88 34"/>
+      <path d="M92 108 L116 80" stroke-width="15"/>
+    </g>
+    <path d="M36 88 C30 108 38 134 58 142 C80 148 98 132 98 108 C98 96 92 86 86 80 L48 76 Z" fill="#000"/>
+  </g>
+</svg>

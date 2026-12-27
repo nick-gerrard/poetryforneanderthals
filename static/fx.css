@@ -1,0 +1,85 @@
+/* ---------- event FX overlays ---------- */
+#fx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.fx-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px 24px;
+  border-radius: 10px;
+  animation: fx-pop 1.15s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+}
+
+.fx-bonk {
+  background: radial-gradient(circle, rgba(165, 24, 10, 0.94), rgba(52, 8, 4, 0.94));
+  border: 3px solid #ff9e75;
+  box-shadow: 0 12px 38px rgba(0, 0, 0, 0.85);
+}
+
+.fx-bonk img {
+  width: 68px;
+  height: 112px;
+  margin-bottom: 4px;
+  animation: club-swing 0.4s ease-out;
+}
+
+.fx-big {
+  font-family: var(--display);
+  font-size: 3.4rem;
+  line-height: 1;
+  color: var(--ember-hot);
+  text-shadow: 0 4px 0 #2b0d04;
+}
+
+.fx-bonk .fx-big { color: #fff4e0; }
+.fx-sub { font-weight: 700; font-size: 1.05rem; color: #ffe2c2; margin-top: 4px; }
+.fx-score { background: radial-gradient(circle, rgba(255, 178, 56, 0.24), transparent 72%); }
+
+.fx-spark {
+  position: fixed;
+  left: 50%;
+  top: 46%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ember-hot);
+  box-shadow: 0 0 10px var(--ember);
+  animation: spark-fly 0.72s ease-out forwards;
+}
+
+@keyframes fx-pop {
+  0% { opacity: 0; transform: scale(0.65); }
+  16% { opacity: 1; transform: scale(1.06); }
+  75% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.92) translateY(-14px); }
+}
+
+@keyframes spark-fly {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--sx, 0px), var(--sy, -90px)) scale(0.2); }
+}
+
+body.shaking { animation: screen-shake 0.36s ease-in-out; }
+@keyframes screen-shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-7px, 4px); }
+  40% { transform: translate(7px, -4px); }
+  60% { transform: translate(-5px, -3px); }
+  80% { transform: translate(5px, 3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-bonk img, body.shaking { animation: none !important; }
+  .fx-spark { display: none; }
+}

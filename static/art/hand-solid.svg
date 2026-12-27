@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 170">
+  <filter id="paint" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="2" result="w"/>
+    <feDisplacementMap in="SourceGraphic" in2="w" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <g filter="url(#paint)" transform="translate(8 8)" fill="#d4633a">
+    <g stroke="#d4633a" stroke-width="13" stroke-linecap="round" fill="none">
+      <path d="M40 86 L27 52"/>
+      <path d="M52 78 L45 30"/>
+      <path d="M66 74 L67 22"/>
+      <path d="M80 78 L88 34"/>
+      <path d="M92 108 L116 80" stroke-width="15"/>
+    </g>
+    <path d="M36 88 C30 108 38 134 58 142 C80 148 98 132 98 108 C98 96 92 86 86 80 L48 76 Z"/>
+  </g>
+</svg>

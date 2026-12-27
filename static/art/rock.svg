@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <filter id="rock" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.011 0.015" numOctaves="5" seed="7" stitchTiles="stitch" result="n"/>
+    <feDiffuseLighting in="n" surfaceScale="3.4" diffuseConstant="1" lighting-color="#e2b27f" result="lit">
+      <feDistantLight azimuth="235" elevation="50"/>
+    </feDiffuseLighting>
+    <feComponentTransfer in="lit" result="dark">
+      <feFuncR type="linear" slope="0.2"/>
+      <feFuncG type="linear" slope="0.155"/>
+      <feFuncB type="linear" slope="0.11"/>
+    </feComponentTransfer>
+    <feTurbulence type="fractalNoise" baseFrequency="0.006 0.05" numOctaves="3" seed="11" stitchTiles="stitch" result="v"/>
+    <feColorMatrix in="v" type="matrix" values="0 0 0 0 0.62  0 0 0 0 0.33  0 0 0 0 0.12  1.5 0 0 0 -0.7" result="stain"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" stitchTiles="stitch" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0.03  0 0 0 0 0.02  0 0 0 0 0.01  0.95 0 0 0 -0.36" result="grain"/>
+    <feMerge>
+      <feMergeNode in="dark"/>
+      <feMergeNode in="stain"/>
+      <feMergeNode in="grain"/>
+    </feMerge>
+  </filter>
+  <rect width="512" height="512" filter="url(#rock)"/>
+</svg>

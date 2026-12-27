@@ -1,20 +1,32 @@
 {{define "phase_recap"}}
 <section class="scoreboard" aria-label="Scores">
-  <div class="score-cell{{if eq .ActiveTeam "rock"}} active{{end}}"><span>Rock</span><strong>{{.RockScore}}</strong></div>
-  <div class="score-cell{{if eq .ActiveTeam "tusk"}} active{{end}}"><span>Tusk</span><strong>{{.TuskScore}}</strong></div>
+  <div class="score-cell score-rock{{if eq .ActiveTeam "rock"}} active{{end}}">
+    <span class="score-team"><img class="score-crest" src="/static/art/hand-solid.svg?v={{.AssetV}}" alt="" aria-hidden="true">Rock</span>
+    <strong>{{.RockScore}}</strong>
+  </div>
+  <div class="score-cell score-tusk{{if eq .ActiveTeam "tusk"}} active{{end}}">
+    <span class="score-team"><img class="score-crest" src="/static/art/tusk.svg?v={{.AssetV}}" alt="" aria-hidden="true">Tusk</span>
+    <strong>{{.TuskScore}}</strong>
+  </div>
 </section>
-<section class="card">
-  <p class="meta">Turn {{.TurnNum}} of {{.TotalTurns}} recap · {{.ActiveTeamLabel}} ({{.BardNick}})</p>
-  <h2>Turn total: {{.TurnPoints}}</h2>
-  <p class="quiet">Tap any outcome to fix a dispute.</p>
-  <ul class="recap-list">
+
+<section class="stone-panel recap-panel">
+  <p class="meta">Time is up · Turn {{.TurnNum}} of {{.TotalTurns}} · {{.ActiveTeamLabel}} ({{.BardNick}})</p>
+  <div class="recap-tally">
+    <span class="tally-label">Turn score</span>
+    <strong class="tally-num" data-tally="{{.TurnPoints}}">{{.TurnPoints}}</strong>
+  </div>
+  <p class="quiet recap-hint">Tap to fix a call.</p>
+
+  {{if .Results}}
+  <ul class="recap-slabs">
     {{range .Results}}
-    <li class="recap-item">
+    <li class="recap-slab outcome-{{.OutcomeGroup}}">
       <div class="recap-words">
-        <strong>{{.Easy}}</strong> / <span>{{.Hard}}</span>
-        {{if .BonkedBy}}<small>Bonked by {{.BonkedBy}}</small>{{end}}
+        <div class="recap-pair"><strong>{{.Easy}}</strong> <span class="slash">/</span> <span>{{.Hard}}</span></div>
+        {{if .BonkedBy}}<small class="bonk-by">Bonk by {{.BonkedBy}}</small>{{end}}
       </div>
-      <div class="seg" role="group" aria-label="Outcome for {{.Easy}}">
+      <div class="seg recap-seg" role="group" aria-label="Outcome for {{.Easy}}">
         <button type="button" aria-pressed="{{eq .OutcomeGroup "3"}}" hx-post="/r/{{$.Code}}/correct" hx-vals='{"turn":"{{$.TurnNum}}","idx":"{{.Idx}}","outcome":"3"}'>+3</button>
         <button type="button" aria-pressed="{{eq .OutcomeGroup "1"}}" hx-post="/r/{{$.Code}}/correct" hx-vals='{"turn":"{{$.TurnNum}}","idx":"{{.Idx}}","outcome":"1"}'>+1</button>
         <button type="button" aria-pressed="{{eq .OutcomeGroup "0"}}" hx-post="/r/{{$.Code}}/correct" hx-vals='{"turn":"{{$.TurnNum}}","idx":"{{.Idx}}","outcome":"0"}'>0</button>
@@ -23,6 +35,10 @@
     </li>
     {{end}}
   </ul>
-  <button type="button" class="btn primary wide" hx-post="/r/{{.Code}}/next-turn" hx-vals='{"turn":"{{.TurnNum}}"}'>{{if .IsLastTurn}}See final results{{else}}Next turn{{end}}</button>
+  {{else}}
+  <p class="quiet">No cards played.</p>
+  {{end}}
+
+  <button type="button" class="btn primary wide" hx-post="/r/{{.Code}}/next-turn" hx-vals='{"turn":"{{.TurnNum}}"}'>{{if .IsLastTurn}}See who won{{else}}Next turn{{end}}</button>
 </section>
 {{end}}

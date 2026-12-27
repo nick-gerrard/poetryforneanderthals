@@ -1,0 +1,92 @@
+/* ---------- recap phase ---------- */
+.recap-tally {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 8px 0 4px;
+  padding: 10px 12px;
+  background: rgba(10, 7, 5, 0.65);
+  border: 1px solid #543b28;
+  border-radius: 6px;
+}
+.tally-label { font-family: var(--display); font-size: 1.25rem; color: var(--bone-muted); }
+.tally-num { font-family: var(--display); font-size: 2.3rem; line-height: 1; color: var(--ember-hot); }
+.recap-hint { margin-bottom: 10px; }
+
+.recap-slabs { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.recap-slab {
+  background:
+    linear-gradient(180deg, rgba(255, 244, 214, 0.94), rgba(222, 198, 152, 0.92)),
+    url("/static/art/slab.svg");
+  color: var(--slab-ink);
+  border: 2px solid #7d5c3a;
+  border-left: 6px solid #7d5c3a;
+  border-radius: 5px 8px 6px 7px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.recap-slab.outcome-3 { border-left-color: #d97706; }
+.recap-slab.outcome-1 { border-left-color: #4d7c0f; }
+.recap-slab.outcome-oops { border-left-color: var(--danger); }
+
+.recap-pair { font-size: 1.05rem; font-weight: 600; }
+.recap-slab .slash { opacity: 0.45; }
+.recap-slab .bonk-by { display: block; color: #991b1b; font-weight: 700; margin-top: 2px; }
+
+.recap-seg button {
+  min-height: 48px;
+  background: #2b1e15;
+  color: var(--bone);
+  border-color: #4c3626;
+}
+.recap-seg button[aria-pressed="true"] {
+  background: var(--ember);
+  color: #1c0c04;
+  border-color: #7c2d12;
+}
+
+/* ---------- over / celebration phase ---------- */
+.over-hero { position: relative; overflow: hidden; text-align: center; padding: 20px 14px 16px; }
+.ember-field { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.ember-dot {
+  position: absolute;
+  bottom: -12px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ember-hot);
+  box-shadow: 0 0 8px var(--ember);
+  opacity: 0;
+  animation: ember-rise 3.4s linear infinite;
+}
+
+@keyframes ember-rise {
+  0% { transform: translateY(0) scale(1); opacity: 0; }
+  15% { opacity: 0.95; }
+  85% { opacity: 0.55; }
+  100% { transform: translateY(-280px) scale(0.3); opacity: 0; }
+}
+
+.winner-art { position: relative; display: flex; align-items: center; justify-content: center; min-height: 150px; margin-bottom: 6px; }
+.winner-beast { width: 210px; max-width: 72%; height: auto; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.75)); }
+.winner-crest { position: absolute; right: 10%; top: 6px; width: 54px; height: 64px; opacity: 0.92; }
+.winner-flame { position: absolute; left: 10%; bottom: 4px; width: 44px; height: 60px; animation: flame-sway 2s ease-in-out infinite; }
+.winner-title { font-size: 2.3rem; color: var(--ember-hot); text-shadow: 0 3px 0 #3a1a07; margin-bottom: 12px; }
+.over-scores { margin-bottom: 14px; }
+
+.awards-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 0 0 16px; text-align: left; }
+.award-stone { background: rgba(12, 8, 6, 0.7); border: 1px solid #59402d; border-radius: 6px; padding: 10px 12px; }
+.award-stone dt { font-family: var(--display); font-size: 1rem; color: var(--ember-hot); letter-spacing: 0.04em; }
+.award-stone dd { margin: 2px 0 0; color: var(--bone); }
+
+@media (min-width: 760px) {
+  .recap-slabs { display: grid; grid-template-columns: 1fr 1fr; }
+  .awards-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ember-dot, .winner-flame { animation: none !important; }
+  .ember-dot { display: none; }
+}

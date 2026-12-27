@@ -1,97 +1,72 @@
 (function () {
+  var PFN = (window.PFN = window.PFN || {});
   var body = document.body;
 
   // ---------- toast ----------
-  var toastEl = document.getElementById('toast'), toastTimer;
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
   function toast(msg) {
     if (!toastEl) return;
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 3500);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 3000);
   }
+  PFN.toast = toast;
+
   body.addEventListener('htmx:responseError', function (e) {
     if (e.detail.requestConfig.verb !== 'get') {
-      toast(e.detail.xhr.responseText || "That didn't work");
+      toast(e.detail.xhr.responseText || 'That did not work');
     }
   });
-
-  // ---------- countdown ----------
-  // The server sends remaining ms; we anchor a local end timestamp per turn so
-  // htmx redraws never reset or stutter the countdown.
-  var timerTurn = null;
-  var timerEnd = 0;
-  var expiredTurn = null;
-
-  function syncTimer() {
-    var el = document.querySelector('.timer[data-remaining-ms]');
-    if (!el) {
-      timerTurn = null;
-      timerEnd = 0;
-      return;
-    }
-    var turn = el.dataset.turn || '';
-    var rem = Number(el.dataset.remainingMs);
-    if (isNaN(rem)) return;
-    var candidateEnd = Date.now() + rem;
-    if (turn !== timerTurn || timerEnd === 0 || Math.abs(candidateEnd - timerEnd) > 2500) {
-      timerTurn = turn;
-      timerEnd = candidateEnd;
-    }
-  }
-
-  function tickTimer() {
-    var el = document.querySelector('.timer[data-remaining-ms]');
-    if (!el || timerEnd === 0) return;
-    var remMs = Math.max(0, timerEnd - Date.now());
-    var secs = Math.ceil(remMs / 1000);
-    el.textContent = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
-    el.classList.toggle('low', secs <= 10);
-    if (remMs <= 0 && expiredTurn !== timerTurn) {
-      expiredTurn = timerTurn;
-      var g = document.getElementById('game');
-      if (g && window.htmx) htmx.trigger(g, 'refresh');
-    }
-  }
-
-  syncTimer();
-  tickTimer();
-  setInterval(tickTimer, 200);
 
   // ---------- htmx lifecycle ----------
   body.addEventListener('htmx:beforeRequest', function (e) {
     if (e.detail.elt.id === 'game' && document.hidden) e.preventDefault();
   });
+
   body.addEventListener('htmx:afterSwap', function (e) {
     if (e.detail.target.id !== 'game') return;
-    syncTimer();
-    tickTimer();
+    if (PFN.torch) PFN.torch.sync();
+    if (PFN.events) PFN.events.sync(false);
   });
+
   document.addEventListener('visibilitychange', function () {
+    if (PFN.torch) PFN.torch.sync();
     if (document.hidden) return;
     var g = document.getElementById('game');
     if (g && window.htmx) htmx.trigger(g, 'refresh');
   });
 
-  // ---------- home ----------
+  // ---------- home code Enter ----------
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter' || e.target.id !== 'code') return;
     e.preventDefault();
-    e.target.form.querySelector('[formaction="/join"]').click();
+    var joinBtn = e.target.form && e.target.form.querySelector('[formaction="/join"]');
+    if (joinBtn) joinBtn.click();
   });
 
-  // ---------- invite link ----------
+  // ---------- sound toggle & share link ----------
   document.addEventListener('click', function (e) {
-    var b = e.target.closest('#copy-link');
-    if (!b) return;
-    var url = location.origin + b.dataset.path;
-    if (navigator.clipboard) {
+    if (e.target.closest('#sound-toggle')) {
+      if (PFN.sound) PFN.sound.toggleMute();
+      return;
+    }
+    var share = e.target.closest('.copy-link-btn');
+    if (!share) return;
+    var url = location.origin + share.dataset.path;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(
-        function () { toast('Invite link copied'); },
-        function () { prompt('Copy this link:', url); }
+        function () { toast('Link saved!'); },
+        function () { prompt('Link:', url); }
       );
     } else {
-      prompt('Copy this link:', url);
+      prompt('Link:', url);
     }
   });
+
+  // ---------- initial sync ----------
+  if (PFN.sound) PFN.sound.syncButton();
+  if (PFN.torch) PFN.torch.sync();
+  if (PFN.events) PFN.events.sync(true);
 })();

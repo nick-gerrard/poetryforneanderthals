@@ -43,6 +43,7 @@ type RoomView struct {
 	// turn
 	CardIndex    int
 	RemainingMs  int64
+	TotalMs      int64
 	ShowFullCard bool
 	ShowEasyOnly bool
 	CardEasy     string
@@ -212,6 +213,7 @@ func buildView(rm *Room, pid, assetV string, nowMs int64) *RoomView {
 		if cur != nil {
 			v.CardIndex = cur.CardIndex
 			v.EasyMarked = cur.EasyMarked
+			v.TotalMs = int64(s.Settings.TurnSec) * 1000
 			if s.Deadline > nowMs {
 				v.RemainingMs = s.Deadline - nowMs
 			}
@@ -366,7 +368,7 @@ func buildLobby(rooms []*Room) []LobbyRow {
 		if len(rm.State.Players) == 0 {
 			continue
 		}
-		status := "In lobby"
+		status := "In cave"
 		if rm.State.Phase != PhaseLobby {
 			status = fmt.Sprintf("Turn %d of %d", len(rm.State.Turns), rm.State.Settings.TurnsPerTeam*2)
 		}

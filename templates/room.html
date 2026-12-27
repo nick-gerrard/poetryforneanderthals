@@ -1,7 +1,10 @@
 {{template "head" .}}
 <header class="top">
   <span class="brand">Poetry for Neanderthals</span>
-  <button type="button" class="btn small" id="copy-link" data-path="/r/{{.Code}}" aria-label="Copy invite link for room {{.Code}}"><b class="code">{{.Code}}</b> Copy link</button>
+  <div class="top-tools">
+    <button type="button" class="btn small tool-btn" id="sound-toggle" aria-pressed="false" aria-label="Toggle sound">Sound</button>
+    <button type="button" class="btn small tool-btn copy-link-btn" id="copy-link" data-path="/r/{{.Code}}" aria-label="Copy invite link for room {{.Code}}"><b class="code">{{.Code}}</b> <span>Share</span></button>
+  </div>
 </header>
 <main class="wrap">
 {{template "game" .}}

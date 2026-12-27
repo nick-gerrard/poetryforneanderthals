@@ -5,6 +5,9 @@
   hx-swap="outerHTML"
   data-phase="{{.Phase}}"
   data-turn="{{.TurnNum}}"
+  data-card="{{.CardIndex}}"
+  data-team="{{.ActiveTeam}}"
+  data-role="{{if .IsBard}}bard{{else if .IsOpponent}}opp{{else if .IsActiveTeam}}mate{{else}}watch{{end}}"
   data-event-seq="{{.LastEvent.Seq}}"
   data-event-kind="{{.LastEvent.Kind}}"
   data-event-points="{{.LastEvent.Points}}"
@@ -23,7 +26,7 @@
   {{template "phase_over" .}}
 {{end}}
 <footer class="footer-act">
-  {{if ne .Phase "lobby"}}<button type="button" class="link" hx-post="/r/{{.Code}}/end" hx-confirm="End this game for everyone and return to the lobby?">End game</button>{{end}}
-  <button type="button" class="link" hx-post="/r/{{.Code}}/leave" hx-confirm="Leave this room?">Leave room</button>
+  {{if ne .Phase "lobby"}}<button type="button" class="link" hx-post="/r/{{.Code}}/end" hx-confirm="End this game for all?">End game</button>{{end}}
+  <button type="button" class="link" hx-post="/r/{{.Code}}/leave" hx-confirm="Leave this cave?">Leave cave</button>
 </footer>
 </div>{{end}}
